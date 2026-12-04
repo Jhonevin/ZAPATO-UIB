@@ -1,0 +1,59 @@
+/* =========================================================
+   ZAPATO UIB – Variables de identidad visual
+   Fuente única de colores, tipografía y espacios.
+   Todas las páginas (tienda y admin) usan estas variables.
+   ========================================================= */
+
+:root {
+  /* ---------- Colores de marca ---------- */
+  --uib-negro: #0d0d0d;
+  --uib-carbon: #1c1c1c;
+  --uib-dorado: #d4af37;
+  --uib-dorado-hover: #b8952b;
+  --uib-blanco: #ffffff;
+  --uib-gris-claro: #f5f5f5;
+  --uib-gris-borde: #e0e0e0;
+  --uib-gris-texto: #6b6b6b;
+
+  /* ---------- Colores de estado ---------- */
+  --uib-exito: #2e7d32;
+  --uib-error: #c62828;
+  --uib-alerta: #ed6c02;
+
+  /* ---------- Tipografía ---------- */
+  --uib-fuente-titulos: "Montserrat", system-ui, sans-serif;
+  --uib-fuente-texto: "Inter", system-ui, sans-serif;
+
+  --uib-texto-xs: 0.8125rem; /* 13px – referencias, etiquetas */
+  --uib-texto-base: 1rem; /* 16px – texto normal */
+  --uib-h3: 1.125rem; /* 18px – títulos de tarjetas */
+  --uib-h2: 1.375rem; /* 22px – secciones (celular) */
+  --uib-h1: 1.75rem; /* 28px – banner (celular) */
+
+  /* ---------- Espaciado (escala de 4px) ---------- */
+  --uib-esp-1: 0.25rem; /* 4px */
+  --uib-esp-2: 0.5rem; /* 8px */
+  --uib-esp-3: 1rem; /* 16px */
+  --uib-esp-4: 1.5rem; /* 24px */
+  --uib-esp-5: 2rem; /* 32px */
+  --uib-esp-6: 3rem; /* 48px */
+  --uib-esp-7: 4rem; /* 64px */
+
+  /* ---------- Bordes redondeados ---------- */
+  --uib-radio-boton: 6px;
+  --uib-radio-imagen: 8px;
+  --uib-radio-tarjeta: 10px;
+
+  /* ---------- Sombras y transiciones ---------- */
+  --uib-sombra-tarjeta: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --uib-sombra-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --uib-transicion: 0.25s ease;
+}
+
+/* Títulos más grandes en pantallas de escritorio (≥ 992px) */
+@media (min-width: 992px) {
+  :root {
+    --uib-h2: 1.75rem; /* 28px */
+    --uib-h1: 2.5rem; /* 40px */
+  }
+}
