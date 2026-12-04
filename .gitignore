@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (contraseñas, claves) - NUNCA se suben
+.env
+
+# Imágenes subidas por usuarios (se conserva solo la carpeta)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Copias de seguridad de la base de datos
+database/backups/*
+!database/backups/.gitkeep
+
+# Logs y archivos del sistema
+*.log
+logs/
+Thumbs.db
+.DS_Store
