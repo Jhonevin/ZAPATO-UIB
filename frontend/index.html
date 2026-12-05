@@ -11,9 +11,21 @@
     />
     <meta name="theme-color" content="#0D0D0D" />
 
-    <!-- ===== Favicon y estilos ===== -->
+    <!-- ===== Favicon ===== -->
     <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
+
+    <!-- ===== Tipografías (Google Fonts) ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ===== Estilos (el orden importa) ===== -->
     <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
   </head>
 
   <body>
@@ -22,7 +34,7 @@
 
     <!-- ===================== ENCABEZADO ===================== -->
     <header class="site-header">
-      <!-- Logo (texto + CSS en el Paso 5) -->
+      <!-- Logo -->
       <a href="index.html" class="logo" aria-label="ZAPATO UIB, ir al inicio">
         ZAPATO <span class="logo-acento">UIB</span>
       </a>
@@ -79,7 +91,7 @@
     <!-- ===================== CONTENIDO PRINCIPAL ===================== -->
     <main id="contenido">
       <!-- Título principal de la página: oculto a la vista, visible para Google
-           y lectores de pantalla (la clase visually-hidden la trae Bootstrap, Paso 6) -->
+           y lectores de pantalla -->
       <h1 class="visually-hidden">
         ZAPATO UIB: tienda virtual de calzado para hombres y mujeres
       </h1>

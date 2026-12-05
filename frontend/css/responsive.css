@@ -1,0 +1,47 @@
+/* =========================================================
+   ZAPATO UIB – Ajustes para pantallas medianas y grandes
+   (los estilos base de celular están en style.css)
+   ========================================================= */
+
+/* ---------- Tablet (≥ 768px) ---------- */
+@media (min-width: 768px) {
+  .site-header,
+  main > section,
+  .site-footer {
+    padding-left: var(--uib-esp-5);
+    padding-right: var(--uib-esp-5);
+  }
+
+  /* Banner: slide principal grande a la izquierda, dos pequeños a la derecha */
+  .hero {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .hero-slide:first-child {
+    grid-row: span 2;
+    justify-content: center;
+    padding: var(--uib-esp-6);
+  }
+}
+
+/* ---------- Escritorio (≥ 992px) ---------- */
+@media (min-width: 992px) {
+  /* Fila 1: logo · buscador · sesión/carrito — Fila 2: menú centrado */
+  .buscador {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .menu-principal {
+    padding-top: var(--uib-esp-2);
+    border-top: 1px solid #2e2e2e;
+  }
+
+  .menu-principal ul {
+    justify-content: center;
+  }
+
+  .site-footer {
+    grid-template-columns: 2fr 1fr 1fr 1.5fr 2fr;
+  }
+}
