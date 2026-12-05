@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- ===== Metadatos ===== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZAPATO UIB | Tienda virtual de calzado para hombres y mujeres</title>
+    <meta
+      name="description"
+      content="ZAPATO UIB: calzado deportivo, casual, formal y urbano para hombres y mujeres. Compra en línea de forma fácil y segura."
+    />
+    <meta name="theme-color" content="#0D0D0D" />
+
+    <!-- ===== Favicon y estilos ===== -->
+    <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
+    <link rel="stylesheet" href="css/variables.css" />
+  </head>
+
+  <body>
+    <!-- Enlace de accesibilidad: permite saltar el menú con el teclado -->
+    <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+    <!-- ===================== ENCABEZADO ===================== -->
+    <header class="site-header">
+      <!-- Logo (texto + CSS en el Paso 5) -->
+      <a href="index.html" class="logo" aria-label="ZAPATO UIB, ir al inicio">
+        ZAPATO <span class="logo-acento">UIB</span>
+      </a>
+
+      <!-- Menú principal -->
+      <nav class="menu-principal" aria-label="Menú principal">
+        <ul>
+          <li><a href="index.html" aria-current="page">Inicio</a></li>
+          <li><a href="pages/hombres.html">Hombres</a></li>
+          <li><a href="pages/mujeres.html">Mujeres</a></li>
+          <li><a href="pages/deportivos.html">Deportivos</a></li>
+          <li><a href="pages/casual.html">Casual</a></li>
+          <li><a href="pages/formales.html">Formales</a></li>
+          <li><a href="pages/ofertas.html">Ofertas</a></li>
+          <li><a href="pages/novedades.html">Novedades</a></li>
+          <li><a href="pages/contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+
+      <!-- Buscador de productos -->
+      <form
+        class="buscador"
+        role="search"
+        action="pages/buscar.html"
+        method="get"
+      >
+        <label for="buscar">Buscar productos</label>
+        <input
+          type="search"
+          id="buscar"
+          name="q"
+          placeholder="Nombre, referencia o marca"
+          autocomplete="off"
+        />
+        <button type="submit">Buscar</button>
+      </form>
+
+      <!-- Acciones del usuario -->
+      <div class="acciones-usuario">
+        <a href="pages/login.html">Iniciar sesión</a>
+        <a href="pages/registro.html">Registrarse</a>
+        <!-- Se mostrará cuando el usuario inicie sesión (Paso 14) -->
+        <a href="pages/perfil.html" hidden>Mi cuenta</a>
+        <a
+          href="pages/carrito.html"
+          class="carrito"
+          aria-label="Carrito de compras"
+        >
+          Carrito (<span id="contador-carrito">0</span>)
+        </a>
+      </div>
+    </header>
+
+    <!-- ===================== CONTENIDO PRINCIPAL ===================== -->
+    <main id="contenido">
+      <!-- Título principal de la página: oculto a la vista, visible para Google
+           y lectores de pantalla (la clase visually-hidden la trae Bootstrap, Paso 6) -->
+      <h1 class="visually-hidden">
+        ZAPATO UIB: tienda virtual de calzado para hombres y mujeres
+      </h1>
+
+      <!-- Banner principal (se convertirá en carrusel en el Paso 7) -->
+      <section class="hero" aria-label="Promociones destacadas">
+        <article class="hero-slide">
+          <h2>Descubre tu próximo estilo</h2>
+          <p>Calzado para hombres y mujeres con diseño, comodidad y calidad.</p>
+          <a href="pages/novedades.html" class="btn-primario">Comprar ahora</a>
+          <a href="#categorias" class="btn-secundario">Explorar colecciones</a>
+        </article>
+        <article class="hero-slide">
+          <h2>Nueva colección de calzado deportivo</h2>
+          <p>Diseños livianos para entrenar y para el día a día.</p>
+          <a href="pages/deportivos.html" class="btn-primario"
+            >Ver deportivos</a
+          >
+        </article>
+        <article class="hero-slide">
+          <h2>Hasta 30 % de descuento en referencias seleccionadas</h2>
+          <p>Aprovecha las ofertas por tiempo limitado.</p>
+          <a href="pages/ofertas.html" class="btn-primario">Ver ofertas</a>
+        </article>
+      </section>
+
+      <!-- Categorías -->
+      <section id="categorias" class="categorias">
+        <h2>Compra por categoría</h2>
+        <ul class="grid-categorias">
+          <li>
+            <article class="tarjeta-categoria">
+              <h3><a href="pages/hombres.html">Calzado para hombres</a></h3>
+              <p>Deportivos, casuales, botas y formales.</p>
+            </article>
+          </li>
+          <li>
+            <article class="tarjeta-categoria">
+              <h3><a href="pages/mujeres.html">Calzado para mujeres</a></h3>
+              <p>Tenis, tacones, sandalias y botas.</p>
+            </article>
+          </li>
+          <li>
+            <article class="tarjeta-categoria">
+              <h3><a href="pages/deportivos.html">Deportivos</a></h3>
+              <p>Calzado para entrenamiento y uso diario.</p>
+            </article>
+          </li>
+          <li>
+            <article class="tarjeta-categoria">
+              <h3><a href="pages/formales.html">Elegantes y formales</a></h3>
+              <p>Diseños para ocasiones especiales.</p>
+            </article>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Productos destacados: tarjetas de ejemplo.
+           En el Paso 16 se generarán con JavaScript desde la base de datos. -->
+      <section id="destacados" class="productos">
+        <h2>Productos destacados</h2>
+        <div class="grid-productos">
+          <article class="tarjeta-producto">
+            <span class="etiqueta-descuento">-20%</span>
+            <p class="producto-categoria">Deportivos · UIB-H001</p>
+            <h3 class="producto-nombre">
+              <a href="pages/producto.html?id=1">UIB Runner Black</a>
+            </h3>
+            <p class="producto-precio">
+              <span class="precio-actual">$151.920</span>
+              <del class="precio-anterior">$189.900</del>
+            </p>
+            <button type="button" class="btn-agregar" data-producto-id="1">
+              Agregar al carrito
+            </button>
+          </article>
+
+          <article class="tarjeta-producto">
+            <p class="producto-categoria">Casual · UIB-M001</p>
+            <h3 class="producto-nombre">
+              <a href="pages/producto.html?id=5">UIB Bella White</a>
+            </h3>
+            <p class="producto-precio">
+              <span class="precio-actual">$179.900</span>
+            </p>
+            <button type="button" class="btn-agregar" data-producto-id="5">
+              Agregar al carrito
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- Nuevas colecciones -->
+      <section id="nuevas-colecciones" class="productos">
+        <h2>Nuevas colecciones</h2>
+        <!-- Se llenará con JavaScript (Paso 16) -->
+        <div class="grid-productos"></div>
+      </section>
+
+      <!-- Ofertas especiales -->
+      <section id="ofertas" class="productos">
+        <h2>Ofertas especiales</h2>
+        <p>Hasta 30 % de descuento en referencias seleccionadas.</p>
+        <!-- Se llenará con JavaScript (Paso 16) -->
+        <div class="grid-productos"></div>
+        <a href="pages/ofertas.html">Ver todas las ofertas</a>
+      </section>
+
+      <!-- Más vendidos -->
+      <section id="mas-vendidos" class="productos">
+        <h2>Los más vendidos</h2>
+        <!-- Se llenará con JavaScript (Paso 16) -->
+        <div class="grid-productos"></div>
+      </section>
+
+      <!-- Publicidad de promociones (administrable desde el panel, Paso 20) -->
+      <section class="publicidad" aria-labelledby="titulo-publicidad">
+        <h2 id="titulo-publicidad">Elegancia y comodidad en cada paso</h2>
+        <p>Conoce la colección de calzado formal para ocasiones especiales.</p>
+        <a href="pages/formales.html" class="btn-primario">Ver colección</a>
+      </section>
+
+      <!-- Colecciones de la marca -->
+      <section id="colecciones" class="colecciones">
+        <h2>Nuestras colecciones</h2>
+        <ul>
+          <li>Runner</li>
+          <li>Urban</li>
+          <li>Executive</li>
+          <li>Elegance</li>
+          <li>Summer</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- ===================== PIE DE PÁGINA ===================== -->
+    <footer class="site-footer">
+      <div class="footer-marca">
+        <a href="index.html" class="logo"
+          >ZAPATO <span class="logo-acento">UIB</span></a
+        >
+        <p>
+          Tienda virtual de calzado para hombres y mujeres: estilo, comodidad y
+          calidad en cada paso.
+        </p>
+      </div>
+
+      <nav aria-label="Enlaces del sitio">
+        <h2>Navegación</h2>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="pages/novedades.html">Novedades</a></li>
+          <li><a href="pages/ofertas.html">Ofertas</a></li>
+          <li><a href="pages/contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Categorías de calzado">
+        <h2>Categorías</h2>
+        <ul>
+          <li><a href="pages/hombres.html">Hombres</a></li>
+          <li><a href="pages/mujeres.html">Mujeres</a></li>
+          <li><a href="pages/deportivos.html">Deportivos</a></li>
+          <li><a href="pages/formales.html">Formales</a></li>
+        </ul>
+      </nav>
+
+      <section class="footer-contacto">
+        <h2>Contacto</h2>
+        <!-- Datos de ejemplo: reemplazar por los datos reales de la tienda -->
+        <address>
+          <p>
+            Correo:
+            <a href="mailto:contacto@example.com">contacto@example.com</a>
+          </p>
+          <p>Teléfono: <a href="tel:+570000000000">+57 000 000 0000</a></p>
+          <p>Medellín, Colombia</p>
+        </address>
+        <ul class="redes-sociales">
+          <li>
+            <a href="#" aria-label="Instagram de ZAPATO UIB">Instagram</a>
+          </li>
+          <li><a href="#" aria-label="Facebook de ZAPATO UIB">Facebook</a></li>
+          <li><a href="#" aria-label="TikTok de ZAPATO UIB">TikTok</a></li>
+          <li><a href="#" aria-label="WhatsApp de ZAPATO UIB">WhatsApp</a></li>
+        </ul>
+      </section>
+
+      <!-- Boletín de novedades (aparece en todas las páginas) -->
+      <section class="footer-boletin">
+        <h2>Recibe novedades y promociones</h2>
+        <form class="form-boletin" action="#" method="post">
+          <label for="correo-boletin">Correo electrónico</label>
+          <input
+            type="email"
+            id="correo-boletin"
+            name="correo"
+            placeholder="nombre@correo.com"
+            autocomplete="email"
+            required
+          />
+          <button type="submit">Suscribirme</button>
+        </form>
+      </section>
+
+      <nav class="footer-legal" aria-label="Información legal">
+        <ul>
+          <li><a href="pages/privacidad.html">Política de privacidad</a></li>
+          <li><a href="pages/terminos.html">Términos y condiciones</a></li>
+          <li><a href="pages/devoluciones.html">Cambios y devoluciones</a></li>
+          <li><a href="pages/envios.html">Información de envíos</a></li>
+          <li>
+            <a href="pages/preguntas-frecuentes.html">Preguntas frecuentes</a>
+          </li>
+        </ul>
+      </nav>
+
+      <p class="copyright">
+        &copy; <span id="anio-actual">2026</span> ZAPATO UIB. Todos los derechos
+        reservados.
+      </p>
+    </footer>
+  </body>
+</html>
