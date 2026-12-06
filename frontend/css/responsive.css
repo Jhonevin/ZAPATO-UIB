@@ -12,15 +12,58 @@
     padding-right: var(--uib-esp-5);
   }
 
-  /* Banner: slide principal grande a la izquierda, dos pequeños a la derecha */
-  .hero {
-    grid-template-columns: 2fr 1fr;
+  /* Banner: más ancho que alto; el texto pasa a la izquierda */
+  .hero-slide {
+    min-height: 0;
+    height: clamp(26rem, 46vw, 36rem);
   }
 
-  .hero-slide:first-child {
-    grid-row: span 2;
-    justify-content: center;
-    padding: var(--uib-esp-6);
+  .hero-img {
+    object-position: right center;
+  }
+
+  /* El degradado ahora va de izquierda (oscuro) a derecha (transparente) */
+  .hero-slide::after {
+    background: linear-gradient(
+      to right,
+      rgba(13, 13, 13, 0.92) 0%,
+      rgba(13, 13, 13, 0.7) 40%,
+      rgba(13, 13, 13, 0) 70%
+    );
+  }
+
+  .hero-texto {
+    top: 50%;
+    bottom: auto;
+    right: auto;
+    max-width: 36rem;
+    padding: 0 var(--uib-esp-7) 0 calc(var(--uib-esp-7) + 1rem);
+    transform: translateY(-50%);
+  }
+
+  /* La animación no debe pisar el centrado vertical (transform) */
+  .carousel-item.active .hero-texto {
+    animation-name: aparecer-centrado;
+  }
+
+  @keyframes aparecer-centrado {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-50% + 16px));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(-50%);
+    }
+  }
+
+  .grid-categorias,
+  .grid-productos {
+    gap: var(--uib-esp-4);
+  }
+
+  .categoria-texto {
+    padding: var(--uib-esp-4);
   }
 }
 
@@ -87,6 +130,16 @@
   .menu-lista a[aria-current="page"] {
     border-bottom-color: var(--uib-dorado);
     background: none;
+  }
+
+  /* Categorías y productos: 4 columnas */
+  .grid-categorias,
+  .grid-productos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .hero-texto h2 {
+    font-size: 2.75rem;
   }
 
   .site-footer {

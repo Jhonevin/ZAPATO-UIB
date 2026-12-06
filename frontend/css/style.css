@@ -28,6 +28,8 @@ body {
 img {
   display: block;
   max-width: 100%;
+  /* Con width/height en el HTML, mantiene la proporción al reducirse */
+  height: auto;
 }
 
 ul {
@@ -389,48 +391,72 @@ main > section > h2::after {
   border-radius: 2px;
 }
 
-/* ---------- 6. Banner principal ---------- */
+/* ---------- 6. Banner principal (carrusel Bootstrap) ---------- */
 .hero {
-  display: grid;
-  gap: var(--uib-esp-4);
   max-width: none;
-  background: var(--uib-carbon);
+  padding: 0;
+  background: var(--uib-negro);
   color: var(--uib-blanco);
 }
 
+/* Cada diapositiva: la imagen ocupa todo y el texto va encima */
 .hero-slide {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: var(--uib-esp-5);
-  background: var(--uib-negro);
-  border: 1px solid #2e2e2e;
-  border-radius: var(--uib-radio-tarjeta);
-  animation: aparecer 0.6s ease both;
+  position: relative;
+  min-height: 30rem;
 }
 
-.hero-slide:first-child {
-  border-left: 4px solid var(--uib-dorado);
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* En celular se recorta la imagen: se ancla a la derecha, donde están los zapatos */
+  object-position: 78% center;
 }
 
-.hero-slide:first-child h2 {
+/* Capa oscura para que el texto siempre se lea.
+   Celular: el texto va abajo, así que el degradado sube desde abajo */
+.hero-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(13, 13, 13, 0.95) 0%,
+    rgba(13, 13, 13, 0.75) 45%,
+    rgba(13, 13, 13, 0.1) 100%
+  );
+}
+
+.hero-texto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: var(--uib-esp-5) var(--uib-esp-4) var(--uib-esp-7);
+}
+
+.hero-texto h2 {
+  max-width: 18ch;
   font-size: var(--uib-h1);
 }
 
-.hero-slide:nth-child(2) {
-  animation-delay: 0.15s;
+.hero-texto p {
+  max-width: 40ch;
+  color: #e0e0e0;
 }
 
-.hero-slide:nth-child(3) {
-  animation-delay: 0.3s;
+.hero-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uib-esp-2);
 }
 
-.hero-slide p {
-  color: #cfcfcf;
-}
-
-.hero-slide a {
-  margin: var(--uib-esp-1) var(--uib-esp-2) var(--uib-esp-1) 0;
+/* El texto entra suave cada vez que cambia la diapositiva */
+.carousel-item.active .hero-texto {
+  animation: aparecer 0.6s ease both;
 }
 
 @keyframes aparecer {
@@ -444,16 +470,70 @@ main > section > h2::after {
   }
 }
 
+/* Indicadores: barras finas, la activa en dorado */
+.hero .carousel-indicators {
+  z-index: 3;
+  margin-bottom: var(--uib-esp-4);
+}
+
+.hero .carousel-indicators [data-bs-target] {
+  width: 28px;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background-color: var(--uib-blanco);
+  opacity: 0.5;
+}
+
+.hero .carousel-indicators .active {
+  background-color: var(--uib-dorado);
+  opacity: 1;
+}
+
+.hero .carousel-control-prev,
+.hero .carousel-control-next {
+  z-index: 3;
+  width: 4rem;
+}
+
+/* Botón pausar / reanudar (abajo a la derecha) */
+.btn-pausa {
+  position: absolute;
+  right: var(--uib-esp-4);
+  bottom: var(--uib-esp-3);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(13, 13, 13, 0.6);
+  color: var(--uib-dorado);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition:
+    background-color var(--uib-transicion),
+    color var(--uib-transicion);
+}
+
+.btn-pausa:hover {
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+}
+
 /* ---------- 7. Categorías ---------- */
+/* Celular: 2 columnas · PC: 4 columnas (responsive.css) */
 .grid-categorias {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--uib-esp-4);
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--uib-esp-3);
 }
 
 .tarjeta-categoria {
+  position: relative;
   height: 100%;
-  padding: var(--uib-esp-4);
+  overflow: hidden;
   background: var(--uib-gris-claro);
   border: 1px solid var(--uib-gris-borde);
   border-radius: var(--uib-radio-tarjeta);
@@ -469,33 +549,60 @@ main > section > h2::after {
   border-color: var(--uib-dorado);
 }
 
-.tarjeta-categoria p {
+.tarjeta-categoria img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.tarjeta-categoria:hover img {
+  transform: scale(1.05);
+}
+
+.categoria-texto {
+  padding: var(--uib-esp-3);
+}
+
+.categoria-texto h3 {
+  margin-bottom: var(--uib-esp-1);
+  font-size: 1rem;
+}
+
+/* "Enlace estirado": el clic en cualquier parte de la tarjeta abre la categoría */
+.categoria-texto h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.categoria-texto p {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--uib-texto-xs);
   color: var(--uib-gris-texto);
 }
 
 /* ---------- 8. Productos ---------- */
+/* Celular: 2 columnas · PC: 4 columnas (responsive.css) */
 .grid-productos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--uib-esp-4);
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--uib-esp-3);
   margin-bottom: var(--uib-esp-3);
 }
 
 /* Mientras una sección no tenga productos */
 .grid-productos:empty::before {
   content: "Próximamente";
+  grid-column: 1 / -1;
   font-style: italic;
   color: var(--uib-gris-texto);
 }
 
 .tarjeta-producto {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--uib-esp-2);
-  padding: var(--uib-esp-6) var(--uib-esp-4) var(--uib-esp-4);
+  overflow: hidden;
   background: var(--uib-blanco);
   border: 1px solid var(--uib-gris-borde);
   border-radius: var(--uib-radio-tarjeta);
@@ -510,16 +617,72 @@ main > section > h2::after {
   box-shadow: var(--uib-sombra-hover);
 }
 
+/* Foto del producto con la etiqueta y el corazón encima */
+.producto-imagen {
+  position: relative;
+  background: var(--uib-gris-claro);
+}
+
+.producto-imagen img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.tarjeta-producto:hover .producto-imagen img {
+  transform: scale(1.04);
+}
+
 .etiqueta-descuento {
   position: absolute;
-  top: var(--uib-esp-3);
-  left: var(--uib-esp-3);
+  top: var(--uib-esp-2);
+  left: var(--uib-esp-2);
   padding: 2px 8px;
   background: var(--uib-error);
   color: var(--uib-blanco);
   font-size: var(--uib-texto-xs);
   font-weight: 600;
   border-radius: 4px;
+}
+
+/* Botón favorito (corazón) */
+.btn-favorito {
+  position: absolute;
+  top: var(--uib-esp-2);
+  right: var(--uib-esp-2);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--uib-blanco);
+  color: var(--uib-negro);
+  font-size: 1.1rem;
+  box-shadow: var(--uib-sombra-tarjeta);
+  cursor: pointer;
+  transition:
+    transform var(--uib-transicion),
+    color var(--uib-transicion);
+}
+
+.btn-favorito:hover {
+  transform: scale(1.1);
+  color: var(--uib-error);
+}
+
+/* Marcado como favorito: corazón rojo relleno */
+.btn-favorito[aria-pressed="true"] {
+  color: var(--uib-error);
+}
+
+.producto-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--uib-esp-2);
+  padding: var(--uib-esp-3);
 }
 
 .producto-categoria {
@@ -530,6 +693,7 @@ main > section > h2::after {
 
 .producto-nombre {
   margin: 0;
+  font-size: 1rem;
 }
 
 .producto-nombre a:hover {
@@ -540,19 +704,25 @@ main > section > h2::after {
 
 .producto-precio {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--uib-esp-2);
-  margin: auto 0 var(--uib-esp-2);
+  gap: 0 var(--uib-esp-2);
+  margin: auto 0 var(--uib-esp-1);
 }
 
 .precio-actual {
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
 .precio-anterior {
   font-size: 0.875rem;
   color: var(--uib-gris-texto);
+}
+
+.btn-agregar {
+  padding: 0.65rem 0.75rem;
+  font-size: 0.875rem;
 }
 
 /* Enlace "Ver todas las ofertas" */
