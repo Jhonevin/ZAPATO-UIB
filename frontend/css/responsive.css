@@ -5,7 +5,7 @@
 
 /* ---------- Tablet (≥ 768px) ---------- */
 @media (min-width: 768px) {
-  .site-header,
+  .header-fila,
   main > section,
   .site-footer {
     padding-left: var(--uib-esp-5);
@@ -26,19 +26,67 @@
 
 /* ---------- Escritorio (≥ 992px) ---------- */
 @media (min-width: 992px) {
-  /* Fila 1: logo · buscador · sesión/carrito — Fila 2: menú centrado */
+  /* El header en PC es más alto (2 filas) */
+  html {
+    scroll-padding-top: 9.5rem;
+  }
+
+  /* Fila 1: logo · buscador centrado · sesión/carrito */
+  .header-fila {
+    padding-bottom: var(--uib-esp-2);
+  }
+
+  .header-fila .logo {
+    margin-right: 0;
+    font-size: 1.5rem;
+  }
+
   .buscador {
+    flex: 1;
     max-width: 480px;
     margin: 0 auto;
   }
 
+  /* En PC sí se ve el texto "Iniciar sesión" junto al ícono */
+  .texto-escritorio {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+
+  /* Fila 2: el offcanvas-lg se vuelve una fila normal con el menú centrado */
   .menu-principal {
-    padding-top: var(--uib-esp-2);
+    margin: 0 var(--uib-esp-5);
     border-top: 1px solid #2e2e2e;
   }
 
-  .menu-principal ul {
+  .menu-principal .offcanvas-body {
     justify-content: center;
+    padding: var(--uib-esp-2) 0 var(--uib-esp-3);
+  }
+
+  .menu-lista {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--uib-esp-4);
+  }
+
+  .menu-lista a {
+    padding: var(--uib-esp-1) 0;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+  }
+
+  .menu-lista a:hover,
+  .menu-lista a[aria-current="page"] {
+    border-bottom-color: var(--uib-dorado);
+    background: none;
   }
 
   .site-footer {

@@ -1,6 +1,6 @@
 # Guía de identidad visual – ZAPATO UIB
 
-Aprobada: 03/12/2026 · Paso 3 · Actualizada: 06/12/2026 (revisión)
+Aprobada: 03/12/2026 · Paso 3 · Actualizada: 06/12/2026 (Pasos 5.1 y 6)
 
 ## Colores
 
@@ -43,6 +43,13 @@ Regla: nunca texto dorado sobre fondo blanco (contraste insuficiente).
 
 ## Íconos y espaciado
 
-- Íconos: Bootstrap Icons
+- Íconos: Bootstrap Icons 1.13.2 (clases bi bi-\*)
 - Espacios: 4 · 8 · 16 · 24 · 32 · 48 · 64 px
 - Variables: frontend/css/variables.css
+
+## Bootstrap
+
+- Bootstrap 5.3.9 (CSS + JS bundle) por CDN jsDelivr, con versión fija y SRI
+- Orden: Bootstrap → Bootstrap Icons → Google Fonts → variables.css → style.css → responsive.css
+- Header: offcanvas-lg → menú lateral en celular, fila centrada en PC (≥ 992 px)
+- Los estilos propios van después de Bootstrap para conservar la identidad

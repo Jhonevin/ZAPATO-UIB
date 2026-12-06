@@ -12,6 +12,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Deja espacio para el header fijo al saltar a un ancla (#categorias) */
+  scroll-padding-top: 5rem;
 }
 
 body {
@@ -68,8 +70,7 @@ p {
 
 /* ---------- 2. Accesibilidad ---------- */
 /* Oculta visualmente, pero los lectores de pantalla sí lo leen */
-.visually-hidden,
-.buscador label {
+.visually-hidden {
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
@@ -162,18 +163,23 @@ p {
   color: var(--uib-negro);
 }
 
-/* ---------- 4. Encabezado ---------- */
+/* ---------- 4. Encabezado (Bootstrap: offcanvas-lg) ---------- */
+/* z-index 1050: por encima del fondo oscuro del offcanvas (1040),
+   para que el menú lateral, que vive dentro del header, quede visible */
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1050;
+  background: var(--uib-negro);
+  color: var(--uib-blanco);
+}
+
+/* Fila 1: ☰ · logo · (buscador en PC) · acciones */
+.header-fila {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--uib-esp-3);
   padding: var(--uib-esp-3) var(--uib-esp-4);
-  background: var(--uib-negro);
-  color: var(--uib-blanco);
 }
 
 .logo {
@@ -189,41 +195,31 @@ p {
   color: var(--uib-dorado);
 }
 
-/* Menú: en celular ocupa su propia fila y se desliza de lado */
-.menu-principal {
-  order: 3;
-  width: 100%;
-  overflow-x: auto;
+/* En celular el logo empuja los íconos a la derecha */
+.header-fila .logo {
+  margin-right: auto;
+  font-size: 1.25rem;
 }
 
-.menu-principal ul {
-  display: flex;
-  gap: var(--uib-esp-4);
-  white-space: nowrap;
+/* Botón ☰ (solo celular) */
+.btn-menu {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--uib-blanco);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--uib-transicion);
 }
 
-.menu-principal a {
-  display: inline-block;
-  padding: var(--uib-esp-1) 0;
-  font-size: 0.9375rem;
-  color: #e5e5e5;
-  border-bottom: 2px solid transparent;
-  transition:
-    color var(--uib-transicion),
-    border-color var(--uib-transicion);
-}
-
-.menu-principal a:hover,
-.menu-principal a[aria-current="page"] {
+.btn-menu:hover {
   color: var(--uib-dorado);
-  border-bottom-color: var(--uib-dorado);
 }
 
-/* Buscador */
+/* Buscador (en PC dentro del header; en celular dentro del menú lateral) */
 .buscador {
   display: flex;
-  flex: 1;
-  min-width: 200px;
 }
 
 .buscador input {
@@ -237,6 +233,7 @@ p {
 }
 
 .buscador button {
+  gap: var(--uib-esp-2);
   padding: 0.6rem 1rem;
   border-radius: 0 var(--uib-radio-boton) var(--uib-radio-boton) 0;
   background: var(--uib-dorado);
@@ -247,7 +244,11 @@ p {
   background: var(--uib-dorado-hover);
 }
 
-/* Sesión y carrito */
+.buscador-movil {
+  margin-bottom: var(--uib-esp-4);
+}
+
+/* Sesión, buscar (celular) y carrito */
 .acciones-usuario {
   display: flex;
   align-items: center;
@@ -255,18 +256,113 @@ p {
   font-size: 0.9375rem;
 }
 
-.acciones-usuario a:hover {
+.accion-icono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uib-esp-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.accion-icono .bi {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.acciones-usuario a:hover,
+.accion-icono:hover {
   color: var(--uib-dorado);
 }
 
+/* Texto que solo se VE en PC; en celular queda oculto pero el lector de pantalla lo lee */
+.texto-escritorio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Carrito con contador dorado */
 .carrito {
-  font-weight: 600;
+  position: relative;
 }
 
-/* Corrección 2: Inter se carga hasta 600 (con 800 el navegador inventaba la negrita) */
-#contador-carrito {
-  color: var(--uib-dorado);
+.contador-carrito {
+  position: absolute;
+  top: -7px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+  font-size: 0.6875rem;
   font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Menú principal: offcanvas en celular, fila centrada en PC (ver responsive.css) */
+.menu-principal {
+  --bs-offcanvas-width: 300px;
+  --bs-offcanvas-bg: var(--uib-negro);
+  --bs-offcanvas-color: var(--uib-blanco);
+}
+
+.menu-principal .offcanvas-header {
+  border-bottom: 1px solid #2e2e2e;
+}
+
+.menu-principal .offcanvas-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.menu-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uib-esp-1);
+}
+
+.menu-lista a {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  color: #e5e5e5;
+  border-left: 3px solid transparent;
+  transition:
+    color var(--uib-transicion),
+    border-color var(--uib-transicion),
+    background-color var(--uib-transicion);
+}
+
+.menu-lista a:hover,
+.menu-lista a[aria-current="page"] {
+  color: var(--uib-dorado);
+  border-left-color: var(--uib-dorado);
+  background: rgba(212, 175, 55, 0.08);
+}
+
+/* Enlaces de sesión dentro del menú lateral (solo celular) */
+.menu-sesion {
+  display: flex;
+  gap: var(--uib-esp-4);
+  margin-top: var(--uib-esp-4);
+  padding-top: var(--uib-esp-4);
+  border-top: 1px solid #2e2e2e;
+  font-size: 0.9375rem;
+  color: #cfcfcf;
+}
+
+.menu-sesion a:hover {
+  color: var(--uib-dorado);
 }
 
 /* ---------- 5. Secciones del contenido ---------- */
@@ -294,7 +390,6 @@ main > section > h2::after {
 }
 
 /* ---------- 6. Banner principal ---------- */
-/* Corrección 3: sin !important (.hero ya gana a "main > section") */
 .hero {
   display: grid;
   gap: var(--uib-esp-4);
@@ -468,7 +563,6 @@ main > section > h2::after {
 }
 
 /* ---------- 9. Publicidad ---------- */
-/* Corrección 3: sin !important */
 .publicidad {
   max-width: none;
   text-align: center;
