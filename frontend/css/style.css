@@ -263,9 +263,10 @@ p {
   font-weight: 600;
 }
 
+/* Corrección 2: Inter se carga hasta 600 (con 800 el navegador inventaba la negrita) */
 #contador-carrito {
   color: var(--uib-dorado);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* ---------- 5. Secciones del contenido ---------- */
@@ -293,10 +294,11 @@ main > section > h2::after {
 }
 
 /* ---------- 6. Banner principal ---------- */
+/* Corrección 3: sin !important (.hero ya gana a "main > section") */
 .hero {
   display: grid;
   gap: var(--uib-esp-4);
-  max-width: none !important;
+  max-width: none;
   background: var(--uib-carbon);
   color: var(--uib-blanco);
 }
@@ -466,8 +468,9 @@ main > section > h2::after {
 }
 
 /* ---------- 9. Publicidad ---------- */
+/* Corrección 3: sin !important */
 .publicidad {
-  max-width: none !important;
+  max-width: none;
   text-align: center;
   background: var(--uib-negro);
   color: var(--uib-blanco);

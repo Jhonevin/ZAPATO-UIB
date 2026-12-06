@@ -78,12 +78,10 @@
         <a href="pages/registro.html">Registrarse</a>
         <!-- Se mostrará cuando el usuario inicie sesión (Paso 14) -->
         <a href="pages/perfil.html" hidden>Mi cuenta</a>
-        <a
-          href="pages/carrito.html"
-          class="carrito"
-          aria-label="Carrito de compras"
-        >
-          Carrito (<span id="contador-carrito">0</span>)
+        <!-- Corrección 4: sin aria-label; el lector de pantalla dice "Carrito (0 productos)" -->
+        <a href="pages/carrito.html" class="carrito">
+          Carrito (<span id="contador-carrito">0</span
+          ><span class="visually-hidden"> productos</span>)
         </a>
       </div>
     </header>
