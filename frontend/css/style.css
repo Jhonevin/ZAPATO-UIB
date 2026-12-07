@@ -951,8 +951,141 @@ main > section > h2::after {
   color: #cfcfcf;
 }
 
-/* Barra de filtros (chips) */
-.barra-filtros {
+/* ---------- Catálogo: filtros, orden y paginación ---------- */
+.catalogo-layout {
+  display: block;
+}
+
+/* Panel de filtros (en celular es un panel lateral de Bootstrap) */
+.panel-filtros {
+  --bs-offcanvas-width: 300px;
+  /* En celular debe quedar por encima del header (z-index 1050) */
+  --bs-offcanvas-zindex: 1060;
+}
+
+.panel-filtros .offcanvas-title {
+  font-size: var(--uib-h3);
+}
+
+.form-filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uib-esp-4);
+  width: 100%;
+}
+
+.grupo-filtro {
+  margin: 0;
+  padding: 0 0 var(--uib-esp-3);
+  border: 0;
+  border-bottom: 1px solid var(--uib-gris-borde);
+}
+
+.grupo-filtro legend {
+  margin-bottom: var(--uib-esp-2);
+  font-family: var(--uib-fuente-titulos);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.opciones-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uib-esp-1);
+}
+
+.opcion-filtro {
+  display: flex;
+  align-items: center;
+  gap: var(--uib-esp-2);
+  padding: 0.2rem 0;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.opcion-filtro input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--uib-negro);
+}
+
+/* Tallas: cuadritos en varias columnas */
+.opciones-filtro.tallas {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--uib-esp-2);
+}
+
+.tallas .opcion-filtro {
+  position: relative;
+  justify-content: center;
+  padding: 0.45rem 0;
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-boton);
+  font-weight: 500;
+}
+
+/* La casilla queda invisible pero sigue funcionando con teclado */
+.tallas .opcion-filtro input {
+  position: absolute;
+  opacity: 0;
+}
+
+.tallas .opcion-filtro:has(input:checked) {
+  background: var(--uib-negro);
+  border-color: var(--uib-negro);
+  color: var(--uib-dorado);
+}
+
+.tallas .opcion-filtro:has(input:focus-visible) {
+  outline: 3px solid var(--uib-dorado);
+  outline-offset: 2px;
+}
+
+/* Muestra de color */
+.muestra-color {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: 50%;
+}
+
+.rango-precio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--uib-esp-2);
+}
+
+.rango-precio span {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--uib-texto-xs);
+  color: var(--uib-gris-texto);
+}
+
+.rango-precio input,
+.ordenar select {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-blanco);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.acciones-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uib-esp-2);
+}
+
+.acciones-filtros > * {
+  flex: 1;
+}
+
+/* Barra superior del listado */
+.barra-catalogo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -961,47 +1094,107 @@ main > section > h2::after {
   margin-bottom: var(--uib-esp-4);
 }
 
-.filtros {
-  display: flex;
-  flex-wrap: wrap;
+.btn-filtros {
+  display: inline-flex;
+  align-items: center;
   gap: var(--uib-esp-2);
-}
-
-.chip {
-  padding: 0.4rem 1rem;
+  padding: 0.5rem 1rem;
   border: 2px solid var(--uib-negro);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--uib-negro);
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-blanco);
   font-family: var(--uib-fuente-titulos);
-  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color var(--uib-transicion),
-    color var(--uib-transicion);
 }
 
-.chip:hover,
-.chip[aria-pressed="true"] {
-  background: var(--uib-negro);
-  color: var(--uib-dorado);
+.contador-filtros {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+  font-size: 0.75rem;
 }
 
-.resultado-filtro {
+.resultado-catalogo {
   margin: 0;
   font-size: var(--uib-texto-xs);
   color: var(--uib-gris-texto);
 }
 
-/* .tarjeta-producto usa display:flex, que anula el atributo hidden */
-.tarjeta-producto[hidden] {
-  display: none;
+.ordenar {
+  display: flex;
+  align-items: center;
+  gap: var(--uib-esp-2);
+  font-size: 0.875rem;
+}
+
+.ordenar label {
+  white-space: nowrap;
 }
 
 .sin-resultados {
-  font-style: italic;
+  padding: var(--uib-esp-5) var(--uib-esp-3);
+  text-align: center;
   color: var(--uib-gris-texto);
+  border: 1px dashed var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+}
+
+/* Paginación */
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--uib-esp-2);
+  margin-top: var(--uib-esp-5);
+}
+
+.paginacion button {
+  min-width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-blanco);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.paginacion button:hover:not(:disabled) {
+  border-color: var(--uib-negro);
+}
+
+.paginacion button[aria-current="page"] {
+  background: var(--uib-negro);
+  border-color: var(--uib-negro);
+  color: var(--uib-dorado);
+}
+
+.paginacion button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Etiqueta "Nuevo" y aviso de pocas unidades en la tarjeta */
+.etiqueta-nuevo {
+  position: absolute;
+  top: var(--uib-esp-2);
+  left: var(--uib-esp-2);
+  padding: 2px 8px;
+  background: var(--uib-negro);
+  color: var(--uib-dorado);
+  font-size: var(--uib-texto-xs);
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.producto-stock {
+  margin: 0;
+  font-size: var(--uib-texto-xs);
+  font-weight: 600;
+  color: var(--uib-alerta);
 }
 
 /* Botón con contorno negro (sobre fondo claro) */

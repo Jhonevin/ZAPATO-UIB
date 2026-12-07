@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- ===== Metadatos ===== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Novedades | ZAPATO UIB</title>
+    <meta
+      name="description"
+      content="Lo más nuevo en calzado para hombres y mujeres en ZAPATO UIB."
+    />
+    <meta name="theme-color" content="#0D0D0D" />
+
+    <!-- ===== Favicon ===== -->
+    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg" />
+
+    <!-- ===== Bootstrap 5.3.9 e íconos 1.13.2 (CDN con versión fija + SRI) ===== -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+      crossorigin="anonymous"
+    />
+
+    <!-- ===== Tipografías (Google Fonts) ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ===== Estilos propios (después de Bootstrap para que ganen) ===== -->
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+  </head>
+
+  <!-- data-raiz="../": esta página está dentro de pages/ -->
+  <body data-raiz="../" data-pagina="novedades">
+    <!-- Encabezado compartido: lo inserta js/componentes.js -->
+    <div id="encabezado"></div>
+
+    <main id="contenido">
+      <!-- Migas de pan: dónde está el usuario -->
+      <nav class="migas" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="../index.html">Inicio</a></li>
+          <li aria-current="page">Novedades</li>
+        </ol>
+      </nav>
+
+      <!-- Banda de título de la página -->
+      <section class="banda-titulo">
+        <div class="contenedor">
+          <h1>Novedades</h1>
+          <p>Los últimos modelos que llegaron a la tienda.</p>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           CATÁLOGO (mismo bloque en todas las páginas de productos)
+           El filtro fijo de esta página: data-nuevo="true"
+           Las tarjetas, los filtros y la paginación los crea js/tienda.js
+           ===================================================== -->
+      <section
+        class="catalogo"
+        data-nuevo="true"
+        aria-labelledby="titulo-listado"
+      >
+        <h2 id="titulo-listado" class="visually-hidden">
+          Listado de productos
+        </h2>
+
+        <div class="catalogo-layout">
+          <!-- Filtros: columna a la izquierda en PC · panel lateral en celular -->
+          <aside
+            class="offcanvas-lg offcanvas-start panel-filtros"
+            id="panelFiltros"
+            tabindex="-1"
+            aria-labelledby="panelFiltrosTitulo"
+          >
+            <div class="offcanvas-header">
+              <h2 class="offcanvas-title" id="panelFiltrosTitulo">Filtros</h2>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="offcanvas"
+                data-bs-target="#panelFiltros"
+                aria-label="Cerrar filtros"
+              ></button>
+            </div>
+
+            <div class="offcanvas-body">
+              <form
+                id="form-filtros"
+                class="form-filtros"
+                aria-label="Filtrar productos"
+              >
+                <!-- Género, categoría, marca, talla y color: los crea js/tienda.js -->
+                <div id="grupos-filtros"></div>
+
+                <fieldset class="grupo-filtro">
+                  <legend>Precio (COP)</legend>
+                  <div class="rango-precio">
+                    <label>
+                      <span>Mínimo</span>
+                      <input
+                        type="number"
+                        name="precio-min"
+                        min="0"
+                        step="10000"
+                        placeholder="0"
+                        inputmode="numeric"
+                      />
+                    </label>
+                    <label>
+                      <span>Máximo</span>
+                      <input
+                        type="number"
+                        name="precio-max"
+                        min="0"
+                        step="10000"
+                        placeholder="300000"
+                        inputmode="numeric"
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="acciones-filtros">
+                  <button type="reset" class="btn-contorno">
+                    Limpiar filtros
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-primario d-lg-none"
+                    data-bs-dismiss="offcanvas"
+                    data-bs-target="#panelFiltros"
+                  >
+                    Ver productos
+                  </button>
+                </div>
+              </form>
+            </div>
+          </aside>
+
+          <div class="catalogo-contenido">
+            <!-- Barra superior: filtros (celular), cantidad y orden -->
+            <div class="barra-catalogo">
+              <button
+                type="button"
+                class="btn-filtros d-lg-none"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#panelFiltros"
+                aria-controls="panelFiltros"
+              >
+                <i class="bi bi-funnel" aria-hidden="true"></i> Filtros
+                <span class="contador-filtros" id="contador-filtros" hidden
+                  >0</span
+                >
+              </button>
+
+              <p
+                class="resultado-catalogo"
+                id="resultado-catalogo"
+                aria-live="polite"
+              ></p>
+
+              <div class="ordenar">
+                <label for="ordenar">Ordenar por</label>
+                <select id="ordenar">
+                  <option value="recientes">Más recientes</option>
+                  <option value="precio-asc">Menor precio</option>
+                  <option value="precio-desc">Mayor precio</option>
+                  <option value="vendidos">Más vendidos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-productos" id="listado-productos"></div>
+
+            <div class="sin-resultados" id="sin-resultados" hidden>
+              <p>No encontramos productos con esos filtros.</p>
+              <button
+                type="button"
+                class="btn-contorno"
+                id="limpiar-sin-resultados"
+              >
+                Limpiar filtros
+              </button>
+            </div>
+
+            <nav
+              class="paginacion"
+              id="paginacion"
+              aria-label="Páginas de productos"
+            ></nav>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de página compartido: lo inserta js/componentes.js -->
+    <div id="pie"></div>
+
+    <!-- ===== Componentes compartidos (primero: crea el header y el footer) ===== -->
+    <script src="../js/componentes.js" defer></script>
+
+    <!-- ===== Bootstrap JS (incluye Popper): menú lateral y carrusel ===== -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+      crossorigin="anonymous"
+      defer
+    ></script>
+
+    <!-- ===== JavaScript propio (después de Bootstrap: lo necesita) ===== -->
+    <script src="../js/catalogo.js" defer></script>
+    <script src="../js/main.js" defer></script>
+    <script src="../js/tienda.js" defer></script>
+  </body>
+</html>

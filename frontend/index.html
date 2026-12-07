@@ -160,7 +160,7 @@
                 decoding="async"
               />
               <div class="hero-texto">
-                <h2>Hasta 30 % de descuento en referencias seleccionadas</h2>
+                <h2>Hasta 20 % de descuento en referencias seleccionadas</h2>
                 <p>Aprovecha las ofertas por tiempo limitado.</p>
                 <div class="hero-botones">
                   <a href="pages/ofertas.html" class="btn-primario"
@@ -237,7 +237,7 @@
               />
               <div class="categoria-texto">
                 <h3><a href="pages/mujeres.html">Calzado para mujeres</a></h3>
-                <p>Tenis, tacones, sandalias y botas.</p>
+                <p>Tenis, tacones y sandalias.</p>
               </div>
             </article>
           </li>
@@ -280,100 +280,29 @@
            En el Paso 16 se generarán con JavaScript desde la base de datos. -->
       <section id="destacados" class="productos">
         <h2>Productos destacados</h2>
-        <div class="grid-productos">
-          <article class="tarjeta-producto">
-            <div class="producto-imagen">
-              <img
-                src="assets/productos/uib-runner-black.webp"
-                alt="Tenis UIB Runner Black, totalmente negro, vista lateral"
-                width="800"
-                height="800"
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="etiqueta-descuento">-20%</span>
-              <button
-                type="button"
-                class="btn-favorito"
-                data-producto-id="1"
-                aria-pressed="false"
-                aria-label="Guardar UIB Runner Black en favoritos"
-              >
-                <i class="bi bi-heart" aria-hidden="true"></i>
-              </button>
-            </div>
-            <div class="producto-info">
-              <p class="producto-categoria">Deportivos · UIB-H001</p>
-              <h3 class="producto-nombre">
-                <a href="pages/producto.html?id=1">UIB Runner Black</a>
-              </h3>
-              <p class="producto-precio">
-                <span class="precio-actual">$151.920</span>
-                <del class="precio-anterior">$189.900</del>
-              </p>
-              <button type="button" class="btn-agregar" data-producto-id="1">
-                Agregar al carrito
-              </button>
-            </div>
-          </article>
-
-          <article class="tarjeta-producto">
-            <div class="producto-imagen">
-              <img
-                src="assets/productos/uib-bella-white.webp"
-                alt="Tenis UIB Bella White de cuero, totalmente blanco, vista lateral"
-                width="800"
-                height="800"
-                loading="lazy"
-                decoding="async"
-              />
-              <button
-                type="button"
-                class="btn-favorito"
-                data-producto-id="5"
-                aria-pressed="false"
-                aria-label="Guardar UIB Bella White en favoritos"
-              >
-                <i class="bi bi-heart" aria-hidden="true"></i>
-              </button>
-            </div>
-            <div class="producto-info">
-              <p class="producto-categoria">Casual · UIB-M001</p>
-              <h3 class="producto-nombre">
-                <a href="pages/producto.html?id=5">UIB Bella White</a>
-              </h3>
-              <p class="producto-precio">
-                <span class="precio-actual">$179.900</span>
-              </p>
-              <button type="button" class="btn-agregar" data-producto-id="5">
-                Agregar al carrito
-              </button>
-            </div>
-          </article>
-        </div>
+        <!-- Tarjetas creadas por js/tienda.js con los datos de js/catalogo.js -->
+        <div class="grid-productos" data-lista="destacados"></div>
       </section>
 
       <!-- Nuevas colecciones -->
       <section id="nuevas-colecciones" class="productos">
         <h2>Nuevas colecciones</h2>
-        <!-- Se llenará con JavaScript (Paso 16) -->
-        <div class="grid-productos"></div>
+        <div class="grid-productos" data-lista="nuevos"></div>
+        <a href="pages/novedades.html">Ver todas las novedades</a>
       </section>
 
       <!-- Ofertas especiales -->
       <section id="ofertas" class="productos">
         <h2>Ofertas especiales</h2>
-        <p>Hasta 30 % de descuento en referencias seleccionadas.</p>
-        <!-- Se llenará con JavaScript (Paso 16) -->
-        <div class="grid-productos"></div>
+        <p>Hasta 20 % de descuento en referencias seleccionadas.</p>
+        <div class="grid-productos" data-lista="ofertas"></div>
         <a href="pages/ofertas.html">Ver todas las ofertas</a>
       </section>
 
       <!-- Más vendidos -->
       <section id="mas-vendidos" class="productos">
         <h2>Los más vendidos</h2>
-        <!-- Se llenará con JavaScript (Paso 16) -->
-        <div class="grid-productos"></div>
+        <div class="grid-productos" data-lista="vendidos"></div>
       </section>
 
       <!-- Publicidad de promociones (administrable desde el panel, Paso 20) -->
@@ -411,6 +340,8 @@
     ></script>
 
     <!-- ===== JavaScript propio (después de Bootstrap: lo necesita) ===== -->
+    <script src="js/catalogo.js" defer></script>
     <script src="js/main.js" defer></script>
+    <script src="js/tienda.js" defer></script>
   </body>
 </html>

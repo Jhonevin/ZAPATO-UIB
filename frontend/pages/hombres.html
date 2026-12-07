@@ -64,217 +64,146 @@
         </div>
       </section>
 
-      <!-- Listado de productos con filtros por tipo -->
-      <section class="productos" aria-labelledby="titulo-listado">
+      <!-- =====================================================
+           CATÁLOGO (mismo bloque en todas las páginas de productos)
+           El filtro fijo de esta página: data-genero="hombre"
+           Las tarjetas, los filtros y la paginación los crea js/tienda.js
+           ===================================================== -->
+      <section
+        class="catalogo"
+        data-genero="hombre"
+        aria-labelledby="titulo-listado"
+      >
         <h2 id="titulo-listado" class="visually-hidden">
-          Productos para hombres
+          Listado de productos
         </h2>
 
-        <div class="barra-filtros">
-          <!-- Filtros: funcionan con js/main.js (en el Paso 16 vendrán de la base de datos) -->
-          <ul class="filtros" aria-label="Filtrar por tipo de calzado">
-            <li>
+        <div class="catalogo-layout">
+          <!-- Filtros: columna a la izquierda en PC · panel lateral en celular -->
+          <aside
+            class="offcanvas-lg offcanvas-start panel-filtros"
+            id="panelFiltros"
+            tabindex="-1"
+            aria-labelledby="panelFiltrosTitulo"
+          >
+            <div class="offcanvas-header">
+              <h2 class="offcanvas-title" id="panelFiltrosTitulo">Filtros</h2>
               <button
                 type="button"
-                class="chip"
-                data-filtro="todos"
-                aria-pressed="true"
+                class="btn-close"
+                data-bs-dismiss="offcanvas"
+                data-bs-target="#panelFiltros"
+                aria-label="Cerrar filtros"
+              ></button>
+            </div>
+
+            <div class="offcanvas-body">
+              <form
+                id="form-filtros"
+                class="form-filtros"
+                aria-label="Filtrar productos"
               >
-                Todos
-              </button>
-            </li>
-            <li>
+                <!-- Género, categoría, marca, talla y color: los crea js/tienda.js -->
+                <div id="grupos-filtros"></div>
+
+                <fieldset class="grupo-filtro">
+                  <legend>Precio (COP)</legend>
+                  <div class="rango-precio">
+                    <label>
+                      <span>Mínimo</span>
+                      <input
+                        type="number"
+                        name="precio-min"
+                        min="0"
+                        step="10000"
+                        placeholder="0"
+                        inputmode="numeric"
+                      />
+                    </label>
+                    <label>
+                      <span>Máximo</span>
+                      <input
+                        type="number"
+                        name="precio-max"
+                        min="0"
+                        step="10000"
+                        placeholder="300000"
+                        inputmode="numeric"
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="acciones-filtros">
+                  <button type="reset" class="btn-contorno">
+                    Limpiar filtros
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-primario d-lg-none"
+                    data-bs-dismiss="offcanvas"
+                    data-bs-target="#panelFiltros"
+                  >
+                    Ver productos
+                  </button>
+                </div>
+              </form>
+            </div>
+          </aside>
+
+          <div class="catalogo-contenido">
+            <!-- Barra superior: filtros (celular), cantidad y orden -->
+            <div class="barra-catalogo">
               <button
                 type="button"
-                class="chip"
-                data-filtro="deportivos"
-                aria-pressed="false"
+                class="btn-filtros d-lg-none"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#panelFiltros"
+                aria-controls="panelFiltros"
               >
-                Deportivos
+                <i class="bi bi-funnel" aria-hidden="true"></i> Filtros
+                <span class="contador-filtros" id="contador-filtros" hidden
+                  >0</span
+                >
               </button>
-            </li>
-            <li>
+
+              <p
+                class="resultado-catalogo"
+                id="resultado-catalogo"
+                aria-live="polite"
+              ></p>
+
+              <div class="ordenar">
+                <label for="ordenar">Ordenar por</label>
+                <select id="ordenar">
+                  <option value="recientes">Más recientes</option>
+                  <option value="precio-asc">Menor precio</option>
+                  <option value="precio-desc">Mayor precio</option>
+                  <option value="vendidos">Más vendidos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-productos" id="listado-productos"></div>
+
+            <div class="sin-resultados" id="sin-resultados" hidden>
+              <p>No encontramos productos con esos filtros.</p>
               <button
                 type="button"
-                class="chip"
-                data-filtro="casual"
-                aria-pressed="false"
+                class="btn-contorno"
+                id="limpiar-sin-resultados"
               >
-                Casual
+                Limpiar filtros
               </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                class="chip"
-                data-filtro="botas"
-                aria-pressed="false"
-              >
-                Botas
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                class="chip"
-                data-filtro="formales"
-                aria-pressed="false"
-              >
-                Formales
-              </button>
-            </li>
-          </ul>
-          <!-- El lector de pantalla anuncia cuántos productos quedan -->
-          <p class="resultado-filtro" id="resultado-filtro" aria-live="polite">
-            4 productos
-          </p>
+            </div>
+
+            <nav
+              class="paginacion"
+              id="paginacion"
+              aria-label="Páginas de productos"
+            ></nav>
+          </div>
         </div>
-
-        <!-- Productos de ejemplo. En el Paso 16 se cargarán desde la base de datos -->
-        <div class="grid-productos" id="listado-productos">
-          <article class="tarjeta-producto" data-categoria="deportivos">
-            <div class="producto-imagen">
-              <img
-                src="../assets/productos/uib-runner-black.webp"
-                alt="Tenis UIB Runner Black, totalmente negro, vista lateral"
-                width="800"
-                height="800"
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="etiqueta-descuento">-20%</span>
-              <button
-                type="button"
-                class="btn-favorito"
-                data-producto-id="1"
-                aria-pressed="false"
-                aria-label="Guardar UIB Runner Black en favoritos"
-              >
-                <i class="bi bi-heart" aria-hidden="true"></i>
-              </button>
-            </div>
-            <div class="producto-info">
-              <p class="producto-categoria">Deportivos · UIB-H001</p>
-              <h3 class="producto-nombre">
-                <a href="producto.html?id=1">UIB Runner Black</a>
-              </h3>
-              <p class="producto-precio">
-                <span class="precio-actual">$151.920</span>
-                <del class="precio-anterior">$189.900</del>
-              </p>
-              <button type="button" class="btn-agregar" data-producto-id="1">
-                Agregar al carrito
-              </button>
-            </div>
-          </article>
-
-          <article class="tarjeta-producto" data-categoria="botas">
-            <div class="producto-imagen">
-              <img
-                src="../assets/img/categoria-hombres.webp"
-                alt="Bota UIB Trek Brown de cuero café con cordones"
-                width="800"
-                height="800"
-                loading="lazy"
-                decoding="async"
-              />
-              <button
-                type="button"
-                class="btn-favorito"
-                data-producto-id="2"
-                aria-pressed="false"
-                aria-label="Guardar UIB Trek Brown en favoritos"
-              >
-                <i class="bi bi-heart" aria-hidden="true"></i>
-              </button>
-            </div>
-            <div class="producto-info">
-              <p class="producto-categoria">Botas · UIB-H002</p>
-              <h3 class="producto-nombre">
-                <a href="producto.html?id=2">UIB Trek Brown</a>
-              </h3>
-              <p class="producto-precio">
-                <span class="precio-actual">$229.900</span>
-              </p>
-              <button type="button" class="btn-agregar" data-producto-id="2">
-                Agregar al carrito
-              </button>
-            </div>
-          </article>
-
-          <article class="tarjeta-producto" data-categoria="formales">
-            <div class="producto-imagen">
-              <img
-                src="../assets/img/categoria-formales.webp"
-                alt="Zapato formal UIB Executive Oxford de charol negro"
-                width="800"
-                height="800"
-                loading="lazy"
-                decoding="async"
-              />
-              <button
-                type="button"
-                class="btn-favorito"
-                data-producto-id="3"
-                aria-pressed="false"
-                aria-label="Guardar UIB Executive Oxford en favoritos"
-              >
-                <i class="bi bi-heart" aria-hidden="true"></i>
-              </button>
-            </div>
-            <div class="producto-info">
-              <p class="producto-categoria">Formales · UIB-H003</p>
-              <h3 class="producto-nombre">
-                <a href="producto.html?id=3">UIB Executive Oxford</a>
-              </h3>
-              <p class="producto-precio">
-                <span class="precio-actual">$259.900</span>
-              </p>
-              <button type="button" class="btn-agregar" data-producto-id="3">
-                Agregar al carrito
-              </button>
-            </div>
-          </article>
-
-          <article class="tarjeta-producto" data-categoria="deportivos">
-            <div class="producto-imagen">
-              <img
-                src="../assets/img/categoria-deportivos.webp"
-                alt="Tenis UIB Sport Air blanco con negro"
-                width="800"
-                height="800"
-                loading="lazy"
-                decoding="async"
-              />
-              <button
-                type="button"
-                class="btn-favorito"
-                data-producto-id="4"
-                aria-pressed="false"
-                aria-label="Guardar UIB Sport Air en favoritos"
-              >
-                <i class="bi bi-heart" aria-hidden="true"></i>
-              </button>
-            </div>
-            <div class="producto-info">
-              <p class="producto-categoria">Deportivos · UIB-H004</p>
-              <h3 class="producto-nombre">
-                <a href="producto.html?id=4">UIB Sport Air</a>
-              </h3>
-              <p class="producto-precio">
-                <span class="precio-actual">$199.900</span>
-              </p>
-              <button type="button" class="btn-agregar" data-producto-id="4">
-                Agregar al carrito
-              </button>
-            </div>
-          </article>
-        </div>
-
-        <!-- Se muestra cuando un filtro no tiene productos -->
-        <p class="sin-resultados" id="sin-resultados" hidden>
-          Por ahora no hay productos de este tipo. Prueba con otro filtro.
-        </p>
       </section>
     </main>
 
@@ -293,6 +222,8 @@
     ></script>
 
     <!-- ===== JavaScript propio (después de Bootstrap: lo necesita) ===== -->
+    <script src="../js/catalogo.js" defer></script>
     <script src="../js/main.js" defer></script>
+    <script src="../js/tienda.js" defer></script>
   </body>
 </html>

@@ -5,9 +5,9 @@
    1. Carrusel: botón pausar/reanudar + pausa con mouse/teclado (inicio)
    2. Botón de favoritos (corazón) guardado en el navegador
    3. Año actual en el pie de página
-   4. Filtros de productos por tipo (hombres)
-   5. Validación del formulario de contacto (contacto)
-   6. Nombre de la sección en "en construcción"
+   (Los filtros del catálogo están en js/tienda.js)
+   4. Validación del formulario de contacto (contacto)
+   5. Nombre de la sección en "en construcción"
    ========================================================= */
 "use strict";
 
@@ -15,7 +15,6 @@ document.addEventListener("DOMContentLoaded", () => {
   iniciarCarrusel();
   iniciarFavoritos();
   mostrarAnioActual();
-  iniciarFiltros();
   iniciarFormularioContacto();
   mostrarSeccionEnConstruccion();
 });
@@ -36,18 +35,13 @@ function iniciarCarrusel() {
   let pausadoPorUsuario = false;
 
   function actualizarBoton() {
-    icono.className = pausadoPorUsuario
-      ? "bi bi-play-fill"
-      : "bi bi-pause-fill";
+    icono.className = pausadoPorUsuario ? "bi bi-play-fill" : "bi bi-pause-fill";
     botonPausa.setAttribute(
       "aria-label",
       pausadoPorUsuario ? "Reanudar el carrusel" : "Pausar el carrusel",
     );
     // Detenido: el lector de pantalla anuncia el cambio de diapositiva
-    zonaDiapositivas.setAttribute(
-      "aria-live",
-      pausadoPorUsuario ? "polite" : "off",
-    );
+    zonaDiapositivas.setAttribute("aria-live", pausadoPorUsuario ? "polite" : "off");
   }
 
   // Botón ⏸ / ▶
@@ -108,35 +102,41 @@ function guardarFavoritos(lista) {
 
 function marcarBoton(boton, esFavorito) {
   boton.setAttribute("aria-pressed", String(esFavorito));
-  boton.querySelector("i").className = esFavorito
-    ? "bi bi-heart-fill"
-    : "bi bi-heart";
+  boton.querySelector("i").className = esFavorito ? "bi bi-heart-fill" : "bi bi-heart";
 }
 
 function iniciarFavoritos() {
-  const botones = document.querySelectorAll(".btn-favorito");
-  if (botones.length === 0) return;
-
   const favoritos = new Set(leerFavoritos());
 
-  // Al cargar la página: pinta los que ya eran favoritos
-  botones.forEach((boton) => {
-    marcarBoton(boton, favoritos.has(boton.dataset.productoId));
-
-    boton.addEventListener("click", () => {
-      const id = boton.dataset.productoId;
-      const esFavorito = !favoritos.has(id);
-
-      if (esFavorito) {
-        favoritos.add(id);
-      } else {
-        favoritos.delete(id);
-      }
-
-      guardarFavoritos([...favoritos]);
-      marcarBoton(boton, esFavorito);
+  // Pinta los corazones según lo guardado (también los de tarjetas creadas después)
+  function pintarTodos() {
+    document.querySelectorAll(".btn-favorito").forEach((boton) => {
+      marcarBoton(boton, favoritos.has(boton.dataset.productoId));
     });
+  }
+
+  // Un solo "escuchador" para toda la página (delegación de eventos):
+  // funciona aunque las tarjetas se creen o cambien al filtrar
+  document.addEventListener("click", (evento) => {
+    const boton = evento.target.closest(".btn-favorito");
+    if (!boton) return;
+
+    const id = boton.dataset.productoId;
+    const esFavorito = !favoritos.has(id);
+
+    if (esFavorito) {
+      favoritos.add(id);
+    } else {
+      favoritos.delete(id);
+    }
+
+    guardarFavoritos([...favoritos]);
+    marcarBoton(boton, esFavorito);
   });
+
+  // js/tienda.js avisa cada vez que dibuja tarjetas
+  document.addEventListener("productos:pintados", pintarTodos);
+  pintarTodos();
 }
 
 /* ---------- 3. Año actual en el footer ---------- */
@@ -145,45 +145,7 @@ function mostrarAnioActual() {
   if (anio) anio.textContent = new Date().getFullYear();
 }
 
-/* ---------- 4. Filtros de productos ---------- */
-function iniciarFiltros() {
-  const botones = document.querySelectorAll(".filtros [data-filtro]");
-  const productos = document.querySelectorAll(
-    "#listado-productos .tarjeta-producto",
-  );
-  const resultado = document.getElementById("resultado-filtro");
-  const sinResultados = document.getElementById("sin-resultados");
-  if (botones.length === 0 || productos.length === 0) return;
-
-  function aplicarFiltro(filtro) {
-    let visibles = 0;
-
-    productos.forEach((producto) => {
-      const coincide =
-        filtro === "todos" || producto.dataset.categoria === filtro;
-      producto.hidden = !coincide;
-      if (coincide) visibles++;
-    });
-
-    botones.forEach((boton) => {
-      boton.setAttribute(
-        "aria-pressed",
-        String(boton.dataset.filtro === filtro),
-      );
-    });
-
-    if (resultado) {
-      resultado.textContent = `${visibles} ${visibles === 1 ? "producto" : "productos"}`;
-    }
-    if (sinResultados) sinResultados.hidden = visibles > 0;
-  }
-
-  botones.forEach((boton) => {
-    boton.addEventListener("click", () => aplicarFiltro(boton.dataset.filtro));
-  });
-}
-
-/* ---------- 5. Formulario de contacto ---------- */
+/* ---------- 4. Formulario de contacto ---------- */
 // Valida en el navegador. El envío real se hará cuando exista el backend (Node + Express).
 const MENSAJES_ERROR = {
   nombre: "Escribe tu nombre (mínimo 3 letras).",
@@ -206,9 +168,7 @@ function iniciarFormularioContacto() {
     campo.setAttribute("aria-invalid", String(!valido));
     if (error) {
       campo.setAttribute("aria-describedby", error.id);
-      error.textContent = valido
-        ? ""
-        : MENSAJES_ERROR[campo.name] || "Revisa este campo.";
+      error.textContent = valido ? "" : MENSAJES_ERROR[campo.name] || "Revisa este campo.";
     }
     return valido;
   }
@@ -236,15 +196,14 @@ function iniciarFormularioContacto() {
       return;
     }
 
-    aviso.textContent =
-      "¡Gracias! Tu mensaje está listo. El envío se activará cuando conectemos el servidor.";
+    aviso.textContent = "¡Gracias! Tu mensaje está listo. El envío se activará cuando conectemos el servidor.";
     aviso.classList.add("exito");
     formulario.reset();
     campos.forEach((campo) => campo.removeAttribute("aria-invalid"));
   });
 }
 
-/* ---------- 6. Página "en construcción" ---------- */
+/* ---------- 5. Página "en construcción" ---------- */
 function mostrarSeccionEnConstruccion() {
   const destino = document.getElementById("nombre-seccion");
   if (!destino) return;

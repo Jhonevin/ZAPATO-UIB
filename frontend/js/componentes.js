@@ -24,7 +24,17 @@
      Cuando crees una página nueva en pages/, agrega aquí su nombre.
      Los enlaces a páginas que no están en la lista se envían
      automáticamente a "en-construccion.html" (así nada da error 404). */
-  const PAGINAS_LISTAS = new Set(["hombres", "contacto"]);
+  const PAGINAS_LISTAS = new Set([
+    "hombres",
+    "mujeres",
+    "deportivos",
+    "casual",
+    "formales",
+    "ofertas",
+    "novedades",
+    "buscar",
+    "contacto",
+  ]);
 
   const ruta = (archivo) => `${raiz}pages/${archivo}.html`;
 
@@ -239,22 +249,25 @@
     const nombre = coincidencia[1];
     if (PAGINAS_LISTAS.has(nombre) || nombre === "en-construccion") return null;
 
-    url.pathname = url.pathname.replace(
-      /[\w-]+\.html$/,
-      "en-construccion.html",
-    );
+    url.pathname = url.pathname.replace(/[\w-]+\.html$/, "en-construccion.html");
     url.search = `?seccion=${encodeURIComponent(nombre)}`;
     url.hash = "";
     return url.href;
   }
 
-  document.querySelectorAll("a[href]").forEach((enlace) => {
-    const nueva = redirigirSiNoExiste(enlace.getAttribute("href"));
-    if (nueva) enlace.href = nueva;
-  });
+  // También la usa js/tienda.js cuando crea tarjetas de productos nuevas
+  function revisarEnlaces(contenedor = document) {
+    contenedor.querySelectorAll("a[href]").forEach((enlace) => {
+      const nueva = redirigirSiNoExiste(enlace.getAttribute("href"));
+      if (nueva) enlace.href = nueva;
+    });
 
-  document.querySelectorAll("form[action]").forEach((formulario) => {
-    const nueva = redirigirSiNoExiste(formulario.getAttribute("action"));
-    if (nueva) formulario.action = nueva.split("?")[0];
-  });
+    contenedor.querySelectorAll("form[action]").forEach((formulario) => {
+      const nueva = redirigirSiNoExiste(formulario.getAttribute("action"));
+      if (nueva) formulario.action = nueva.split("?")[0];
+    });
+  }
+
+  window.revisarEnlaces = revisarEnlaces;
+  revisarEnlaces();
 })();

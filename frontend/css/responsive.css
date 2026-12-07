@@ -149,6 +149,22 @@
     font-size: 2.75rem;
   }
 
+  /* Catálogo: filtros a la izquierda y productos a la derecha */
+  .catalogo-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: var(--uib-esp-5);
+    align-items: start;
+  }
+
+  .panel-filtros .offcanvas-body {
+    padding: 0;
+  }
+
+  .catalogo .grid-productos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   /* Reserva de espacio del header en PC (2 filas) */
   #encabezado:empty {
     min-height: 8.25rem;
