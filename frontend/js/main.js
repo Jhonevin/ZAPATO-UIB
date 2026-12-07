@@ -1,9 +1,13 @@
 /* =========================================================
-   ZAPATO UIB – JavaScript de la página de inicio
-   Depende de: Bootstrap 5.3.9 (bootstrap.bundle.min.js)
-   1. Carrusel: botón pausar/reanudar + pausa con mouse/teclado
+   ZAPATO UIB – JavaScript de la tienda (todas las páginas)
+   Depende de: Bootstrap 5.3.9 y js/componentes.js (se cargan antes)
+   Cada función revisa si su parte existe en la página; si no, no hace nada.
+   1. Carrusel: botón pausar/reanudar + pausa con mouse/teclado (inicio)
    2. Botón de favoritos (corazón) guardado en el navegador
    3. Año actual en el pie de página
+   4. Filtros de productos por tipo (hombres)
+   5. Validación del formulario de contacto (contacto)
+   6. Nombre de la sección en "en construcción"
    ========================================================= */
 "use strict";
 
@@ -11,6 +15,9 @@ document.addEventListener("DOMContentLoaded", () => {
   iniciarCarrusel();
   iniciarFavoritos();
   mostrarAnioActual();
+  iniciarFiltros();
+  iniciarFormularioContacto();
+  mostrarSeccionEnConstruccion();
 });
 
 /* ---------- 1. Carrusel del banner ---------- */
@@ -136,4 +143,119 @@ function iniciarFavoritos() {
 function mostrarAnioActual() {
   const anio = document.getElementById("anio-actual");
   if (anio) anio.textContent = new Date().getFullYear();
+}
+
+/* ---------- 4. Filtros de productos ---------- */
+function iniciarFiltros() {
+  const botones = document.querySelectorAll(".filtros [data-filtro]");
+  const productos = document.querySelectorAll(
+    "#listado-productos .tarjeta-producto",
+  );
+  const resultado = document.getElementById("resultado-filtro");
+  const sinResultados = document.getElementById("sin-resultados");
+  if (botones.length === 0 || productos.length === 0) return;
+
+  function aplicarFiltro(filtro) {
+    let visibles = 0;
+
+    productos.forEach((producto) => {
+      const coincide =
+        filtro === "todos" || producto.dataset.categoria === filtro;
+      producto.hidden = !coincide;
+      if (coincide) visibles++;
+    });
+
+    botones.forEach((boton) => {
+      boton.setAttribute(
+        "aria-pressed",
+        String(boton.dataset.filtro === filtro),
+      );
+    });
+
+    if (resultado) {
+      resultado.textContent = `${visibles} ${visibles === 1 ? "producto" : "productos"}`;
+    }
+    if (sinResultados) sinResultados.hidden = visibles > 0;
+  }
+
+  botones.forEach((boton) => {
+    boton.addEventListener("click", () => aplicarFiltro(boton.dataset.filtro));
+  });
+}
+
+/* ---------- 5. Formulario de contacto ---------- */
+// Valida en el navegador. El envío real se hará cuando exista el backend (Node + Express).
+const MENSAJES_ERROR = {
+  nombre: "Escribe tu nombre (mínimo 3 letras).",
+  correo: "Escribe un correo válido, por ejemplo nombre@correo.com.",
+  asunto: "Selecciona un asunto.",
+  mensaje: "Escribe tu mensaje (mínimo 10 caracteres).",
+};
+
+function iniciarFormularioContacto() {
+  const formulario = document.getElementById("form-contacto");
+  if (!formulario) return;
+
+  const aviso = document.getElementById("mensaje-contacto");
+  const campos = formulario.querySelectorAll("input, select, textarea");
+
+  // Muestra u oculta el error de un campo; devuelve true si es válido
+  function validarCampo(campo) {
+    const error = document.getElementById(`error-${campo.name}`);
+    const valido = campo.checkValidity();
+    campo.setAttribute("aria-invalid", String(!valido));
+    if (error) {
+      campo.setAttribute("aria-describedby", error.id);
+      error.textContent = valido
+        ? ""
+        : MENSAJES_ERROR[campo.name] || "Revisa este campo.";
+    }
+    return valido;
+  }
+
+  // Al salir de un campo, o al corregirlo, se revisa de nuevo
+  campos.forEach((campo) => {
+    campo.addEventListener("blur", () => validarCampo(campo));
+    campo.addEventListener("input", () => {
+      if (campo.getAttribute("aria-invalid") === "true") validarCampo(campo);
+    });
+  });
+
+  formulario.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    aviso.textContent = "";
+    aviso.classList.remove("exito");
+
+    let primeroInvalido = null;
+    campos.forEach((campo) => {
+      if (!validarCampo(campo) && !primeroInvalido) primeroInvalido = campo;
+    });
+
+    if (primeroInvalido) {
+      primeroInvalido.focus();
+      return;
+    }
+
+    aviso.textContent =
+      "¡Gracias! Tu mensaje está listo. El envío se activará cuando conectemos el servidor.";
+    aviso.classList.add("exito");
+    formulario.reset();
+    campos.forEach((campo) => campo.removeAttribute("aria-invalid"));
+  });
+}
+
+/* ---------- 6. Página "en construcción" ---------- */
+function mostrarSeccionEnConstruccion() {
+  const destino = document.getElementById("nombre-seccion");
+  if (!destino) return;
+
+  const seccion = new URLSearchParams(location.search).get("seccion");
+  if (!seccion) return; // Se queda el texto "esta sección"
+
+  // "preguntas-frecuentes" → "Preguntas frecuentes"
+  const texto = seccion.replace(/-/g, " ");
+  const nombre = texto.charAt(0).toUpperCase() + texto.slice(1);
+
+  destino.textContent = nombre; // textContent: nunca se interpreta como HTML
+  document.title = `${nombre} – Muy pronto | ZAPATO UIB`;
 }

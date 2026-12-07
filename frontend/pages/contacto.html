@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- ===== Metadatos ===== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contacto | ZAPATO UIB</title>
+    <meta
+      name="description"
+      content="Contacta a ZAPATO UIB: escríbenos por el formulario, correo o teléfono. Te respondemos en menos de 24 horas hábiles."
+    />
+    <meta name="theme-color" content="#0D0D0D" />
+
+    <!-- ===== Favicon ===== -->
+    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg" />
+
+    <!-- ===== Bootstrap 5.3.9 e íconos 1.13.2 (CDN con versión fija + SRI) ===== -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+      crossorigin="anonymous"
+    />
+
+    <!-- ===== Tipografías (Google Fonts) ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ===== Estilos propios (después de Bootstrap para que ganen) ===== -->
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+  </head>
+
+  <!-- data-raiz="../": esta página está dentro de pages/ -->
+  <body data-raiz="../" data-pagina="contacto">
+    <!-- Encabezado compartido: lo inserta js/componentes.js -->
+    <div id="encabezado"></div>
+
+    <main id="contenido">
+      <!-- Migas de pan: dónde está el usuario -->
+      <nav class="migas" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="../index.html">Inicio</a></li>
+          <li aria-current="page">Contacto</li>
+        </ol>
+      </nav>
+
+      <!-- Banda de título de la página -->
+      <section class="banda-titulo">
+        <div class="contenedor">
+          <h1>Contáctanos</h1>
+          <p>Escríbenos y te respondemos en menos de 24 horas hábiles.</p>
+        </div>
+      </section>
+
+      <section class="contacto" aria-labelledby="titulo-formulario">
+        <!-- Formulario de contacto (se conectará al servidor en la fase de backend) -->
+        <div class="contacto-formulario">
+          <h2 id="titulo-formulario">Envíanos un mensaje</h2>
+
+          <form id="form-contacto" class="form-contacto" novalidate>
+            <div class="campo">
+              <label for="contacto-nombre">Nombre completo</label>
+              <input
+                type="text"
+                id="contacto-nombre"
+                name="nombre"
+                autocomplete="name"
+                required
+                minlength="3"
+              />
+              <p class="campo-error" id="error-nombre"></p>
+            </div>
+
+            <div class="campo">
+              <label for="contacto-correo">Correo electrónico</label>
+              <input
+                type="email"
+                id="contacto-correo"
+                name="correo"
+                autocomplete="email"
+                placeholder="nombre@correo.com"
+                required
+              />
+              <p class="campo-error" id="error-correo"></p>
+            </div>
+
+            <div class="campo">
+              <label for="contacto-asunto">Asunto</label>
+              <select id="contacto-asunto" name="asunto" required>
+                <option value="">Selecciona una opción</option>
+                <option value="pedido">Estado de mi pedido</option>
+                <option value="cambio">Cambios y devoluciones</option>
+                <option value="producto">Pregunta sobre un producto</option>
+                <option value="otro">Otro</option>
+              </select>
+              <p class="campo-error" id="error-asunto"></p>
+            </div>
+
+            <div class="campo">
+              <label for="contacto-mensaje">Mensaje</label>
+              <textarea
+                id="contacto-mensaje"
+                name="mensaje"
+                rows="5"
+                required
+                minlength="10"
+                maxlength="1000"
+              ></textarea>
+              <p class="campo-error" id="error-mensaje"></p>
+            </div>
+
+            <button type="submit" class="btn-primario">Enviar mensaje</button>
+            <p
+              class="mensaje-formulario"
+              id="mensaje-contacto"
+              role="status"
+            ></p>
+          </form>
+        </div>
+
+        <!-- Datos de la tienda -->
+        <aside class="contacto-datos" aria-labelledby="titulo-datos">
+          <h2 id="titulo-datos">Otros canales</h2>
+          <ul>
+            <li>
+              <i class="bi bi-envelope" aria-hidden="true"></i>
+              <a href="mailto:contacto@example.com">contacto@example.com</a>
+            </li>
+            <li>
+              <i class="bi bi-telephone" aria-hidden="true"></i>
+              <a href="tel:+570000000000">+57 000 000 0000</a>
+            </li>
+            <li>
+              <i class="bi bi-geo-alt" aria-hidden="true"></i>
+              <span>Medellín, Colombia</span>
+            </li>
+            <li>
+              <i class="bi bi-clock" aria-hidden="true"></i>
+              <span>Lunes a sábado, 8:00 a. m. a 6:00 p. m.</span>
+            </li>
+          </ul>
+        </aside>
+      </section>
+    </main>
+
+    <!-- Pie de página compartido: lo inserta js/componentes.js -->
+    <div id="pie"></div>
+
+    <!-- ===== Componentes compartidos (primero: crea el header y el footer) ===== -->
+    <script src="../js/componentes.js" defer></script>
+
+    <!-- ===== Bootstrap JS (incluye Popper): menú lateral y carrusel ===== -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+      crossorigin="anonymous"
+      defer
+    ></script>
+
+    <!-- ===== JavaScript propio (después de Bootstrap: lo necesita) ===== -->
+    <script src="../js/main.js" defer></script>
+  </body>
+</html>

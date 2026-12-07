@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- ===== Metadatos ===== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calzado para hombres | ZAPATO UIB</title>
+    <meta
+      name="description"
+      content="Calzado para hombres en ZAPATO UIB: deportivos, casuales, botas y zapatos formales. Compra en línea de forma fácil y segura."
+    />
+    <meta name="theme-color" content="#0D0D0D" />
+
+    <!-- ===== Favicon ===== -->
+    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg" />
+
+    <!-- ===== Bootstrap 5.3.9 e íconos 1.13.2 (CDN con versión fija + SRI) ===== -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+      crossorigin="anonymous"
+    />
+
+    <!-- ===== Tipografías (Google Fonts) ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ===== Estilos propios (después de Bootstrap para que ganen) ===== -->
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+  </head>
+
+  <!-- data-raiz="../": esta página está dentro de pages/ -->
+  <body data-raiz="../" data-pagina="hombres">
+    <!-- Encabezado compartido: lo inserta js/componentes.js -->
+    <div id="encabezado"></div>
+
+    <main id="contenido">
+      <!-- Migas de pan: dónde está el usuario -->
+      <nav class="migas" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="../index.html">Inicio</a></li>
+          <li aria-current="page">Hombres</li>
+        </ol>
+      </nav>
+
+      <!-- Banda de título de la página -->
+      <section class="banda-titulo">
+        <div class="contenedor">
+          <h1>Calzado para hombres</h1>
+          <p>Deportivos, casuales, botas y formales.</p>
+        </div>
+      </section>
+
+      <!-- Listado de productos con filtros por tipo -->
+      <section class="productos" aria-labelledby="titulo-listado">
+        <h2 id="titulo-listado" class="visually-hidden">
+          Productos para hombres
+        </h2>
+
+        <div class="barra-filtros">
+          <!-- Filtros: funcionan con js/main.js (en el Paso 16 vendrán de la base de datos) -->
+          <ul class="filtros" aria-label="Filtrar por tipo de calzado">
+            <li>
+              <button
+                type="button"
+                class="chip"
+                data-filtro="todos"
+                aria-pressed="true"
+              >
+                Todos
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="chip"
+                data-filtro="deportivos"
+                aria-pressed="false"
+              >
+                Deportivos
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="chip"
+                data-filtro="casual"
+                aria-pressed="false"
+              >
+                Casual
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="chip"
+                data-filtro="botas"
+                aria-pressed="false"
+              >
+                Botas
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="chip"
+                data-filtro="formales"
+                aria-pressed="false"
+              >
+                Formales
+              </button>
+            </li>
+          </ul>
+          <!-- El lector de pantalla anuncia cuántos productos quedan -->
+          <p class="resultado-filtro" id="resultado-filtro" aria-live="polite">
+            4 productos
+          </p>
+        </div>
+
+        <!-- Productos de ejemplo. En el Paso 16 se cargarán desde la base de datos -->
+        <div class="grid-productos" id="listado-productos">
+          <article class="tarjeta-producto" data-categoria="deportivos">
+            <div class="producto-imagen">
+              <img
+                src="../assets/productos/uib-runner-black.webp"
+                alt="Tenis UIB Runner Black, totalmente negro, vista lateral"
+                width="800"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="etiqueta-descuento">-20%</span>
+              <button
+                type="button"
+                class="btn-favorito"
+                data-producto-id="1"
+                aria-pressed="false"
+                aria-label="Guardar UIB Runner Black en favoritos"
+              >
+                <i class="bi bi-heart" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="producto-info">
+              <p class="producto-categoria">Deportivos · UIB-H001</p>
+              <h3 class="producto-nombre">
+                <a href="producto.html?id=1">UIB Runner Black</a>
+              </h3>
+              <p class="producto-precio">
+                <span class="precio-actual">$151.920</span>
+                <del class="precio-anterior">$189.900</del>
+              </p>
+              <button type="button" class="btn-agregar" data-producto-id="1">
+                Agregar al carrito
+              </button>
+            </div>
+          </article>
+
+          <article class="tarjeta-producto" data-categoria="botas">
+            <div class="producto-imagen">
+              <img
+                src="../assets/img/categoria-hombres.webp"
+                alt="Bota UIB Trek Brown de cuero café con cordones"
+                width="800"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+              <button
+                type="button"
+                class="btn-favorito"
+                data-producto-id="2"
+                aria-pressed="false"
+                aria-label="Guardar UIB Trek Brown en favoritos"
+              >
+                <i class="bi bi-heart" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="producto-info">
+              <p class="producto-categoria">Botas · UIB-H002</p>
+              <h3 class="producto-nombre">
+                <a href="producto.html?id=2">UIB Trek Brown</a>
+              </h3>
+              <p class="producto-precio">
+                <span class="precio-actual">$229.900</span>
+              </p>
+              <button type="button" class="btn-agregar" data-producto-id="2">
+                Agregar al carrito
+              </button>
+            </div>
+          </article>
+
+          <article class="tarjeta-producto" data-categoria="formales">
+            <div class="producto-imagen">
+              <img
+                src="../assets/img/categoria-formales.webp"
+                alt="Zapato formal UIB Executive Oxford de charol negro"
+                width="800"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+              <button
+                type="button"
+                class="btn-favorito"
+                data-producto-id="3"
+                aria-pressed="false"
+                aria-label="Guardar UIB Executive Oxford en favoritos"
+              >
+                <i class="bi bi-heart" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="producto-info">
+              <p class="producto-categoria">Formales · UIB-H003</p>
+              <h3 class="producto-nombre">
+                <a href="producto.html?id=3">UIB Executive Oxford</a>
+              </h3>
+              <p class="producto-precio">
+                <span class="precio-actual">$259.900</span>
+              </p>
+              <button type="button" class="btn-agregar" data-producto-id="3">
+                Agregar al carrito
+              </button>
+            </div>
+          </article>
+
+          <article class="tarjeta-producto" data-categoria="deportivos">
+            <div class="producto-imagen">
+              <img
+                src="../assets/img/categoria-deportivos.webp"
+                alt="Tenis UIB Sport Air blanco con negro"
+                width="800"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+              <button
+                type="button"
+                class="btn-favorito"
+                data-producto-id="4"
+                aria-pressed="false"
+                aria-label="Guardar UIB Sport Air en favoritos"
+              >
+                <i class="bi bi-heart" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="producto-info">
+              <p class="producto-categoria">Deportivos · UIB-H004</p>
+              <h3 class="producto-nombre">
+                <a href="producto.html?id=4">UIB Sport Air</a>
+              </h3>
+              <p class="producto-precio">
+                <span class="precio-actual">$199.900</span>
+              </p>
+              <button type="button" class="btn-agregar" data-producto-id="4">
+                Agregar al carrito
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Se muestra cuando un filtro no tiene productos -->
+        <p class="sin-resultados" id="sin-resultados" hidden>
+          Por ahora no hay productos de este tipo. Prueba con otro filtro.
+        </p>
+      </section>
+    </main>
+
+    <!-- Pie de página compartido: lo inserta js/componentes.js -->
+    <div id="pie"></div>
+
+    <!-- ===== Componentes compartidos (primero: crea el header y el footer) ===== -->
+    <script src="../js/componentes.js" defer></script>
+
+    <!-- ===== Bootstrap JS (incluye Popper): menú lateral y carrusel ===== -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+      crossorigin="anonymous"
+      defer
+    ></script>
+
+    <!-- ===== JavaScript propio (después de Bootstrap: lo necesita) ===== -->
+    <script src="../js/main.js" defer></script>
+  </body>
+</html>

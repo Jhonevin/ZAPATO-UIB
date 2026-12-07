@@ -7,6 +7,8 @@
 @media (min-width: 768px) {
   .header-fila,
   main > section,
+  .migas,
+  .contenedor,
   .site-footer {
     padding-left: var(--uib-esp-5);
     padding-right: var(--uib-esp-5);
@@ -64,6 +66,11 @@
 
   .categoria-texto {
     padding: var(--uib-esp-4);
+  }
+
+  /* Contacto: formulario a la izquierda y datos a la derecha */
+  .contacto {
+    grid-template-columns: 2fr 1fr;
   }
 }
 
@@ -140,6 +147,11 @@
 
   .hero-texto h2 {
     font-size: 2.75rem;
+  }
+
+  /* Reserva de espacio del header en PC (2 filas) */
+  #encabezado:empty {
+    min-height: 8.25rem;
   }
 
   .site-footer {
