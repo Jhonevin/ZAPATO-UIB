@@ -591,8 +591,9 @@ main > section > h2::after {
   margin-bottom: var(--uib-esp-3);
 }
 
-/* Mientras una sección no tenga productos */
-.grid-productos:empty::before {
+/* Secciones de inicio mientras no tengan productos (ej.: si JavaScript falla).
+   Solo en inicio [data-lista]: en el catálogo ya existe el mensaje "No encontramos..." */
+.grid-productos[data-lista]:empty::before {
   content: "Próximamente";
   grid-column: 1 / -1;
   font-style: italic;
