@@ -11,8 +11,18 @@
 
 /* ---------- Reglas de envío (valores de prueba: cambiarlos aquí) ---------- */
 const ENVIOS = {
-  estandar: { nombre: "Estándar", dias: "3 a 5 días hábiles", precio: 12000, gratisDesde: 300000 },
-  express: { nombre: "Express", dias: "1 a 2 días hábiles", precio: 25000, gratisDesde: null },
+  estandar: {
+    nombre: "Estándar",
+    dias: "3 a 5 días hábiles",
+    precio: 12000,
+    gratisDesde: 300000,
+  },
+  express: {
+    nombre: "Express",
+    dias: "1 a 2 días hábiles",
+    precio: 25000,
+    gratisDesde: null,
+  },
 };
 
 const CANTIDAD_MAXIMA_LINEA = 10;
@@ -36,13 +46,16 @@ const Carrito = (() => {
     } catch {
       guardado = false; // Navegación privada o almacenamiento lleno
     }
-    if (typeof window.actualizarContadorCarrito === "function") window.actualizarContadorCarrito();
+    if (typeof window.actualizarContadorCarrito === "function")
+      window.actualizarContadorCarrito();
     return guardado;
   }
 
   // Unidades de un producto que ya están en el carrito (todas sus tallas y colores)
   function unidadesDe(id, items = leer()) {
-    return items.filter((i) => i.id === id).reduce((suma, i) => suma + i.cantidad, 0);
+    return items
+      .filter((i) => i.id === id)
+      .reduce((suma, i) => suma + i.cantidad, 0);
   }
 
   /**
@@ -51,10 +64,15 @@ const Carrito = (() => {
    */
   function agregar({ id, talla, color, cantidad, inventario }) {
     const items = leer();
-    const existente = items.find((i) => i.id === id && i.talla === talla && i.color === color);
+    const existente = items.find(
+      (i) => i.id === id && i.talla === talla && i.color === color,
+    );
     const enCarrito = existente ? existente.cantidad : 0;
     const enOtrasLineas = unidadesDe(id, items) - enCarrito;
-    const nuevaCantidad = Math.max(enCarrito, Math.min(enCarrito + cantidad, inventario - enOtrasLineas));
+    const nuevaCantidad = Math.max(
+      enCarrito,
+      Math.min(enCarrito + cantidad, inventario - enOtrasLineas),
+    );
     const agregadas = nuevaCantidad - enCarrito;
 
     if (agregadas > 0) {
@@ -72,14 +90,20 @@ const Carrito = (() => {
   function maximoLinea(indice, items, inventario) {
     const linea = items[indice];
     const enOtrasLineas = unidadesDe(linea.id, items) - linea.cantidad;
-    return Math.max(1, Math.min(inventario - enOtrasLineas, CANTIDAD_MAXIMA_LINEA));
+    return Math.max(
+      1,
+      Math.min(inventario - enOtrasLineas, CANTIDAD_MAXIMA_LINEA),
+    );
   }
 
   function cambiarCantidad(indice, cantidad, inventario) {
     const items = leer();
     if (!items[indice]) return;
     const maximo = maximoLinea(indice, items, inventario);
-    items[indice].cantidad = Math.min(Math.max(Math.round(cantidad) || 1, 1), maximo);
+    items[indice].cantidad = Math.min(
+      Math.max(Math.round(cantidad) || 1, 1),
+      maximo,
+    );
     guardar(items);
   }
 
@@ -88,9 +112,18 @@ const Carrito = (() => {
     const items = leer();
     const linea = items[indice];
     if (!linea || linea.talla === talla) return;
-    const otra = items.findIndex((i, n) => n !== indice && i.id === linea.id && i.color === linea.color && i.talla === talla);
+    const otra = items.findIndex(
+      (i, n) =>
+        n !== indice &&
+        i.id === linea.id &&
+        i.color === linea.color &&
+        i.talla === talla,
+    );
     if (otra >= 0) {
-      items[otra].cantidad = Math.min(items[otra].cantidad + linea.cantidad, CANTIDAD_MAXIMA_LINEA);
+      items[otra].cantidad = Math.min(
+        items[otra].cantidad + linea.cantidad,
+        CANTIDAD_MAXIMA_LINEA,
+      );
       items.splice(indice, 1);
     } else {
       linea.talla = talla;
@@ -115,7 +148,9 @@ const Carrito = (() => {
   function calcularTotales(tipoEnvio = "estandar", items = leer()) {
     const lineas = items
       .map((item, indice) => {
-        const producto = CATALOGO.find((p) => p.id === item.id && p.estado === "activo");
+        const producto = CATALOGO.find(
+          (p) => p.id === item.id && p.estado === "activo",
+        );
         if (!producto) return null; // Producto que ya no existe: se ignora
         const unitario = precioFinal(producto);
         return {
@@ -130,18 +165,41 @@ const Carrito = (() => {
       .filter(Boolean);
 
     const unidades = lineas.reduce((s, l) => s + l.item.cantidad, 0);
-    const subtotalNormal = lineas.reduce((s, l) => s + l.producto.precio * l.item.cantidad, 0);
+    const subtotalNormal = lineas.reduce(
+      (s, l) => s + l.producto.precio * l.item.cantidad,
+      0,
+    );
     const descuentos = lineas.reduce((s, l) => s + l.descuento, 0);
     const subtotal = subtotalNormal - descuentos;
 
     const regla = ENVIOS[tipoEnvio] || ENVIOS.estandar;
-    const envioGratis = regla.gratisDesde !== null && subtotal >= regla.gratisDesde;
+    const envioGratis =
+      regla.gratisDesde !== null && subtotal >= regla.gratisDesde;
     const envio = unidades === 0 || envioGratis ? 0 : regla.precio;
 
-    return { lineas, unidades, subtotalNormal, descuentos, subtotal, envio, envioGratis, total: subtotal + envio };
+    return {
+      lineas,
+      unidades,
+      subtotalNormal,
+      descuentos,
+      subtotal,
+      envio,
+      envioGratis,
+      total: subtotal + envio,
+    };
   }
 
-  return { leer, agregar, unidadesDe, cambiarCantidad, cambiarTalla, eliminar, vaciar, calcularTotales, maximoLinea };
+  return {
+    leer,
+    agregar,
+    unidadesDe,
+    cambiarCantidad,
+    cambiarTalla,
+    eliminar,
+    vaciar,
+    calcularTotales,
+    maximoLinea,
+  };
 })();
 
 /* =========================================================
@@ -177,10 +235,15 @@ function iniciarPaginaCarrito() {
         const color = escaparHTML(NOMBRES.color[item.color] || item.color);
         const maximo = Carrito.maximoLinea(indice, items, producto.inventario);
         const tallas = producto.tallas
-          .map((talla) => `<option value="${talla}" ${talla === item.talla ? "selected" : ""}>${talla}</option>`)
+          .map(
+            (talla) =>
+              `<option value="${talla}" ${talla === item.talla ? "selected" : ""}>${talla}</option>`,
+          )
           .join("");
         const anterior =
-          unitario < producto.precio ? ` <del class="precio-anterior">${formatearPrecio(producto.precio)}</del>` : "";
+          unitario < producto.precio
+            ? ` <del class="precio-anterior">${formatearPrecio(producto.precio)}</del>`
+            : "";
 
         return `
         <li class="linea-carrito" data-indice="${indice}" data-inventario="${producto.inventario}">
@@ -191,7 +254,7 @@ function iniciarPaginaCarrito() {
             <h2 class="linea-nombre"><a href="producto.html?id=${producto.id}">${nombre}</a></h2>
             <p class="linea-detalle">
               <label>Talla
-                <select class="cambiar-talla" aria-label="Talla de ${nombre}">${tallas}</select>
+                <select class="cambiar-talla" id="talla-linea-${indice}" name="talla-linea-${indice}" aria-label="Talla de ${nombre}">${tallas}</select>
               </label>
               <span>· ${color}</span>
               <span>· ${formatearPrecio(unitario)} c/u${anterior}</span>
@@ -221,16 +284,24 @@ function iniciarPaginaCarrito() {
 
   function pintarResumen(t) {
     document.getElementById("res-unidades").textContent = t.unidades;
-    document.getElementById("res-subtotal").textContent = formatearPrecio(t.subtotalNormal);
-    document.getElementById("res-descuentos").textContent = `−${formatearPrecio(t.descuentos)}`;
+    document.getElementById("res-subtotal").textContent = formatearPrecio(
+      t.subtotalNormal,
+    );
+    document.getElementById("res-descuentos").textContent =
+      `−${formatearPrecio(t.descuentos)}`;
     document.getElementById("fila-descuentos").hidden = t.descuentos === 0;
-    document.getElementById("res-envio").textContent = t.envio === 0 ? "Gratis" : formatearPrecio(t.envio);
-    document.getElementById("res-envio").classList.toggle("gratis", t.envio === 0);
+    document.getElementById("res-envio").textContent =
+      t.envio === 0 ? "Gratis" : formatearPrecio(t.envio);
+    document
+      .getElementById("res-envio")
+      .classList.toggle("gratis", t.envio === 0);
     document.getElementById("res-total").textContent = formatearPrecio(t.total);
 
     const falta = ENVIOS.estandar.gratisDesde - t.subtotal;
     document.getElementById("aviso-envio").textContent =
-      falta > 0 ? `Te faltan ${formatearPrecio(falta)} para el envío gratis.` : "¡Tienes envío gratis!";
+      falta > 0
+        ? `Te faltan ${formatearPrecio(falta)} para el envío gratis.`
+        : "¡Tienes envío gratis!";
   }
 
   // Un solo escuchador para todas las líneas (delegación de eventos)
@@ -256,7 +327,9 @@ function iniciarPaginaCarrito() {
 
   lista.addEventListener("change", (evento) => {
     if (!evento.target.matches(".cambiar-talla")) return;
-    const indice = Number(evento.target.closest(".linea-carrito").dataset.indice);
+    const indice = Number(
+      evento.target.closest(".linea-carrito").dataset.indice,
+    );
     Carrito.cambiarTalla(indice, Number(evento.target.value));
     pintar(`Talla cambiada a ${evento.target.value}.`);
   });
@@ -265,7 +338,8 @@ function iniciarPaginaCarrito() {
   document.getElementById("confirmar-vaciar").addEventListener("click", () => {
     Carrito.vaciar();
     const modal = document.getElementById("modalVaciar");
-    if (typeof bootstrap !== "undefined") bootstrap.Modal.getOrCreateInstance(modal).hide();
+    if (typeof bootstrap !== "undefined")
+      bootstrap.Modal.getOrCreateInstance(modal).hide();
     pintar("Se vació el carrito.");
   });
 
