@@ -33,6 +33,7 @@
     "ofertas",
     "novedades",
     "buscar",
+    "producto",
     "contacto",
   ]);
 
@@ -270,4 +271,34 @@
 
   window.revisarEnlaces = revisarEnlaces;
   revisarEnlaces();
+
+  // Ruta segura para ir a una página desde JavaScript (ej.: "Comprar ahora" → carrito)
+  window.resolverRuta = (direccion) => redirigirSiNoExiste(direccion) || new URL(direccion, location.href).href;
+
+  /* ---------- Contador del carrito en el header ----------
+     Lee el carrito guardado en el navegador (js/carrito.js lo escribe)
+     y muestra el total de unidades en TODAS las páginas. */
+  const CLAVE_CARRITO = "uib-carrito";
+
+  function actualizarContadorCarrito() {
+    let unidades = 0;
+    try {
+      const items = JSON.parse(localStorage.getItem(CLAVE_CARRITO));
+      if (Array.isArray(items)) {
+        unidades = items.reduce((suma, item) => suma + (Number(item.cantidad) || 0), 0);
+      }
+    } catch {
+      unidades = 0; // Dato dañado o almacenamiento bloqueado
+    }
+    const contador = document.getElementById("contador-carrito");
+    if (contador) contador.textContent = unidades;
+  }
+
+  window.actualizarContadorCarrito = actualizarContadorCarrito;
+  actualizarContadorCarrito();
+
+  // Si el carrito cambia en otra pestaña, se actualiza aquí también
+  window.addEventListener("storage", (evento) => {
+    if (evento.key === CLAVE_CARRITO) actualizarContadorCarrito();
+  });
 })();

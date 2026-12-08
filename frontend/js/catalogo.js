@@ -265,7 +265,8 @@ function tarjetaProductoHTML(producto, raiz = "") {
           <span class="precio-actual">${formatearPrecio(precioFinal(producto))}</span>
           ${precioAnterior}
         </p>
-        <button type="button" class="btn-agregar" data-producto-id="${p.id}">Agregar al carrito</button>
+        <!-- Primero hay que elegir talla y color: el botón lleva al detalle -->
+        <a class="btn-agregar" href="${raiz}pages/producto.html?id=${p.id}">Ver producto</a>
       </div>
     </article>`;
 }

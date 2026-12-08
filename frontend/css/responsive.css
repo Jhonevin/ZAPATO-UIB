@@ -165,6 +165,13 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
+  /* Detalle de producto: foto a la izquierda, compra a la derecha */
+  .detalle-producto {
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--uib-esp-6);
+    align-items: start;
+  }
+
   /* Reserva de espacio del header en PC (2 filas) */
   #encabezado:empty {
     min-height: 8.25rem;

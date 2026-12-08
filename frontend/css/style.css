@@ -1341,7 +1341,333 @@ main > section > h2::after {
   margin-top: var(--uib-esp-4);
 }
 
-/* ---------- 14. Movimiento reducido ---------- */
+/* ---------- 14. Detalle de producto ---------- */
+.detalle-producto {
+  display: grid;
+  gap: var(--uib-esp-5);
+  padding-top: var(--uib-esp-3);
+}
+
+/* Galería */
+.marco-imagen {
+  position: relative;
+  overflow: hidden;
+  background: var(--uib-gris-claro);
+  border-radius: var(--uib-radio-tarjeta);
+}
+
+.marco-imagen img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+/* Zoom al pasar el mouse (js/producto.js mueve el punto de origen) */
+.marco-imagen.con-zoom {
+  cursor: zoom-in;
+}
+
+.marco-imagen.con-zoom img {
+  transform: scale(1.8);
+}
+
+.btn-ampliar {
+  position: absolute;
+  right: var(--uib-esp-3);
+  bottom: var(--uib-esp-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uib-esp-1);
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-blanco);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--uib-sombra-tarjeta);
+  cursor: pointer;
+}
+
+.modal-title {
+  font-size: var(--uib-h3);
+}
+
+.modal-body img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--uib-radio-imagen);
+}
+
+/* Información */
+.producto-meta {
+  margin: 0 0 var(--uib-esp-1);
+  font-size: var(--uib-texto-xs);
+  color: var(--uib-gris-texto);
+}
+
+.producto-titulo {
+  margin-bottom: var(--uib-esp-2);
+}
+
+.precio-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--uib-esp-1) var(--uib-esp-3);
+}
+
+.precio-detalle .precio-actual {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.precio-ahorro {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--uib-error);
+}
+
+.producto-descripcion {
+  color: var(--uib-gris-texto);
+}
+
+/* Selectores de talla y color */
+.form-compra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uib-esp-3);
+}
+
+.selector {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.selector legend {
+  margin-bottom: var(--uib-esp-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.selector legend span {
+  font-weight: 400;
+  color: var(--uib-gris-texto);
+}
+
+.opciones-talla {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uib-esp-2);
+}
+
+.opcion-talla {
+  position: relative;
+  cursor: pointer;
+}
+
+/* La opción es invisible, pero sigue funcionando con teclado y lector de pantalla */
+.opcion-talla input,
+.opcion-color input {
+  position: absolute;
+  opacity: 0;
+}
+
+.opcion-talla span {
+  display: grid;
+  place-items: center;
+  min-width: 3rem;
+  height: 2.75rem;
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-boton);
+  font-weight: 600;
+  transition:
+    border-color var(--uib-transicion),
+    background-color var(--uib-transicion);
+}
+
+.opcion-talla:hover span {
+  border-color: var(--uib-negro);
+}
+
+.opcion-talla input:checked + span {
+  background: var(--uib-negro);
+  border-color: var(--uib-negro);
+  color: var(--uib-dorado);
+}
+
+.opcion-talla input:focus-visible + span,
+.opcion-color input:focus-visible + .muestra-color {
+  outline: 3px solid var(--uib-dorado);
+  outline-offset: 2px;
+}
+
+.opciones-talla[aria-invalid="true"] .opcion-talla span {
+  border-color: var(--uib-error);
+}
+
+.opciones-color {
+  display: flex;
+  gap: var(--uib-esp-3);
+}
+
+.opcion-color {
+  position: relative;
+  cursor: pointer;
+}
+
+.opcion-color .muestra-color {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--uib-blanco);
+  outline: 1px solid var(--uib-gris-borde);
+}
+
+.opcion-color input:checked + .muestra-color {
+  outline: 2px solid var(--uib-negro);
+}
+
+/* Disponibilidad */
+.disponibilidad {
+  display: flex;
+  align-items: center;
+  gap: var(--uib-esp-2);
+  margin: 0;
+  font-weight: 600;
+  color: var(--uib-exito);
+}
+
+.disponibilidad.pocas {
+  color: var(--uib-alerta);
+}
+
+.disponibilidad.agotado {
+  color: var(--uib-error);
+}
+
+/* Cantidad + botones */
+.fila-compra {
+  display: flex;
+  gap: var(--uib-esp-2);
+}
+
+.fila-compra .btn-primario {
+  flex: 1;
+  gap: var(--uib-esp-2);
+}
+
+.selector-cantidad {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-boton);
+}
+
+.selector-cantidad button {
+  width: 2.5rem;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.selector-cantidad input {
+  width: 2.75rem;
+  border: 0;
+  text-align: center;
+  font: inherit;
+  font-weight: 600;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.selector-cantidad input::-webkit-inner-spin-button,
+.selector-cantidad input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+
+.btn-comprar {
+  padding: 0.8rem 1.5rem;
+  border: 2px solid var(--uib-negro);
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-negro);
+  color: var(--uib-blanco);
+  font-family: var(--uib-fuente-titulos);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--uib-transicion);
+}
+
+.btn-comprar:hover {
+  background: var(--uib-carbon);
+}
+
+.form-compra button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.aviso-carrito {
+  margin: 0;
+  font-weight: 500;
+}
+
+.aviso-carrito.exito {
+  padding: var(--uib-esp-3);
+  border-left: 4px solid var(--uib-exito);
+  background: #edf7ee;
+  color: var(--uib-exito);
+}
+
+.aviso-carrito.error {
+  padding: var(--uib-esp-3);
+  border-left: 4px solid var(--uib-error);
+  background: #fdecec;
+  color: var(--uib-error);
+}
+
+/* Envío, cambios y pago */
+.beneficios {
+  display: grid;
+  gap: var(--uib-esp-2);
+  margin-top: var(--uib-esp-4);
+  padding-top: var(--uib-esp-4);
+  border-top: 1px solid var(--uib-gris-borde);
+  font-size: 0.875rem;
+  color: var(--uib-gris-texto);
+}
+
+.beneficios i {
+  margin-right: var(--uib-esp-2);
+  color: var(--uib-dorado-hover);
+}
+
+/* Producto no encontrado */
+.no-encontrado {
+  max-width: 640px;
+  text-align: center;
+}
+
+.no-encontrado > i {
+  display: inline-grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  margin-bottom: var(--uib-esp-4);
+  border-radius: 50%;
+  background: var(--uib-negro);
+  color: var(--uib-dorado);
+  font-size: 2.25rem;
+}
+
+.no-encontrado p {
+  color: var(--uib-gris-texto);
+}
+
+/* ---------- 15. Movimiento reducido ---------- */
 /* Respeta a quien desactivó las animaciones en su sistema */
 @media (prefers-reduced-motion: reduce) {
   *,
