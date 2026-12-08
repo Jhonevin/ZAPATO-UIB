@@ -222,7 +222,8 @@ function iniciarCompra(producto) {
     }
 
     const unidades = resultado.agregadas === 1 ? "1 unidad" : `${resultado.agregadas} unidades`;
-    aviso.innerHTML = `<i class="bi bi-check-circle" aria-hidden="true"></i> Agregado al carrito: ${unidades} · talla ${talla}.`;
+    aviso.innerHTML = `<i class="bi bi-check-circle" aria-hidden="true"></i> Agregado al carrito: ${unidades} · talla ${talla}.
+      <a href="carrito.html">Ver carrito</a>`;
     aviso.classList.add("exito");
     fijarCantidad(1);
   });

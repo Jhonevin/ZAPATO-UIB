@@ -68,6 +68,29 @@
     padding: var(--uib-esp-4);
   }
 
+  /* Carrito: la línea muestra el subtotal a la derecha */
+  .linea-carrito {
+    grid-template-columns: 110px 1fr auto;
+  }
+
+  .linea-imagen img {
+    width: 110px;
+  }
+
+  .linea-subtotal {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* Checkout: 2 campos por fila */
+  .grid-campos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .campo-ancho {
+    grid-column: 1 / -1;
+  }
+
   /* Contacto: formulario a la izquierda y datos a la derecha */
   .contacto {
     grid-template-columns: 2fr 1fr;
@@ -163,6 +186,16 @@
 
   .catalogo .grid-productos {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Carrito y checkout: productos/formulario a la izquierda, resumen a la derecha */
+  .compra-layout {
+    grid-template-columns: 1fr 360px;
+  }
+
+  .resumen-compra {
+    position: sticky;
+    top: 10rem;
   }
 
   /* Detalle de producto: foto a la izquierda, compra a la derecha */

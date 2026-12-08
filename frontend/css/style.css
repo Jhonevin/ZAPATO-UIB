@@ -1667,7 +1667,443 @@ main > section > h2::after {
   color: var(--uib-gris-texto);
 }
 
-/* ---------- 15. Movimiento reducido ---------- */
+/* ---------- 15. Carrito, checkout y confirmación ---------- */
+.pagina-compra h1 {
+  margin-bottom: var(--uib-esp-4);
+}
+
+.compra-layout {
+  display: grid;
+  gap: var(--uib-esp-5);
+  align-items: start;
+}
+
+/* Carrito vacío / checkout sin productos */
+.carrito-vacio {
+  padding: var(--uib-esp-6) var(--uib-esp-4);
+  text-align: center;
+  border: 1px dashed var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+}
+
+.carrito-vacio > i {
+  display: block;
+  margin-bottom: var(--uib-esp-3);
+  font-size: 3rem;
+  color: var(--uib-dorado-hover);
+}
+
+.carrito-vacio p {
+  color: var(--uib-gris-texto);
+}
+
+/* Líneas del carrito */
+.lista-carrito {
+  border-top: 1px solid var(--uib-gris-borde);
+}
+
+.linea-carrito {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: var(--uib-esp-3);
+  padding: var(--uib-esp-4) 0;
+  border-bottom: 1px solid var(--uib-gris-borde);
+}
+
+.linea-imagen img {
+  width: 88px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: var(--uib-gris-claro);
+  border-radius: var(--uib-radio-imagen);
+}
+
+.linea-nombre {
+  margin: 0 0 var(--uib-esp-1);
+  font-size: 1rem;
+}
+
+.linea-nombre a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--uib-dorado);
+}
+
+.linea-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uib-esp-1) var(--uib-esp-2);
+  margin: 0 0 var(--uib-esp-2);
+  font-size: 0.875rem;
+  color: var(--uib-gris-texto);
+}
+
+.linea-detalle select {
+  margin-left: var(--uib-esp-1);
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: 4px;
+  background: var(--uib-blanco);
+  font: inherit;
+  color: var(--uib-negro);
+}
+
+.linea-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uib-esp-3);
+}
+
+.linea-acciones .selector-cantidad {
+  height: 2.25rem;
+}
+
+.cantidad-linea {
+  min-width: 2rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.selector-cantidad button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-eliminar,
+.btn-vaciar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uib-esp-1);
+  padding: 0.3rem 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.875rem;
+  color: var(--uib-error);
+  cursor: pointer;
+}
+
+.btn-eliminar:hover,
+.btn-vaciar:hover {
+  text-decoration: underline;
+}
+
+.linea-subtotal {
+  grid-column: 2;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.acciones-carrito {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--uib-esp-3);
+  margin-top: var(--uib-esp-4);
+}
+
+.enlace-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uib-esp-1);
+  font-weight: 600;
+}
+
+.enlace-volver:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--uib-dorado);
+}
+
+/* Resumen (carrito y checkout) */
+.resumen-compra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uib-esp-3);
+  padding: var(--uib-esp-4);
+  background: var(--uib-gris-claro);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+}
+
+.resumen-compra h2 {
+  margin: 0;
+  font-size: var(--uib-h3);
+}
+
+.resumen-compra h2::after {
+  display: none;
+}
+
+.resumen-compra dl {
+  margin: 0;
+}
+
+.resumen-compra dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--uib-esp-3);
+  padding: var(--uib-esp-1) 0;
+}
+
+.resumen-compra dt {
+  font-weight: 400;
+}
+
+.resumen-compra dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.fila-descuento dd {
+  color: var(--uib-error);
+}
+
+.gratis {
+  color: var(--uib-exito);
+}
+
+.fila-total {
+  margin-top: var(--uib-esp-2);
+  padding-top: var(--uib-esp-3) !important;
+  border-top: 1px solid var(--uib-gris-borde);
+  font-size: 1.15rem;
+}
+
+.fila-total dd {
+  font-size: 1.35rem;
+}
+
+.aviso-envio {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--uib-exito);
+}
+
+.btn-bloque {
+  width: 100%;
+}
+
+.nota-segura {
+  margin: 0;
+  font-size: var(--uib-texto-xs);
+  color: var(--uib-gris-texto);
+}
+
+.btn-peligro {
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-error);
+  color: var(--uib-blanco);
+  font-family: var(--uib-fuente-titulos);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-peligro:hover {
+  background: #a51f1f;
+}
+
+/* Checkout */
+.aviso-invitado {
+  display: flex;
+  align-items: center;
+  gap: var(--uib-esp-2);
+  margin-bottom: var(--uib-esp-4);
+  padding: var(--uib-esp-3);
+  border-left: 4px solid var(--uib-dorado);
+  background: #fff8e1;
+}
+
+.bloques-checkout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uib-esp-4);
+}
+
+.bloque-checkout {
+  margin: 0;
+  padding: var(--uib-esp-4);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+}
+
+.bloque-checkout legend {
+  display: flex;
+  align-items: center;
+  gap: var(--uib-esp-2);
+  float: left;
+  width: 100%;
+  margin-bottom: var(--uib-esp-3);
+  font-family: var(--uib-fuente-titulos);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.bloque-checkout legend + * {
+  clear: both;
+}
+
+.numero-paso {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--uib-negro);
+  color: var(--uib-dorado);
+  font-size: 0.875rem;
+}
+
+.grid-campos {
+  display: grid;
+  gap: 0 var(--uib-esp-3);
+}
+
+.opcion-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--uib-esp-3);
+  margin-bottom: var(--uib-esp-2);
+  padding: var(--uib-esp-3);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-boton);
+  cursor: pointer;
+  transition: border-color var(--uib-transicion);
+}
+
+.opcion-radio:has(input:checked) {
+  border: 2px solid var(--uib-negro);
+  background: #fafafa;
+}
+
+.opcion-radio input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--uib-negro);
+}
+
+.opcion-radio b {
+  font-weight: 600;
+}
+
+.precio-opcion {
+  margin-left: auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.resumen-lineas li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--uib-esp-3);
+  padding: var(--uib-esp-2) 0;
+  border-bottom: 1px solid var(--uib-gris-borde);
+  font-size: 0.875rem;
+}
+
+.resumen-lineas small,
+.conf-productos small {
+  display: block;
+  color: var(--uib-gris-texto);
+}
+
+/* Confirmación */
+.confirmacion {
+  max-width: 720px;
+  text-align: center;
+}
+
+.icono-exito {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0 auto var(--uib-esp-3);
+  border-radius: 50%;
+  background: var(--uib-exito);
+  color: var(--uib-blanco);
+  font-size: 2.5rem;
+}
+
+.numero-pedido {
+  font-size: 1.1rem;
+}
+
+.numero-pedido strong {
+  padding: 2px 10px;
+  border-radius: 4px;
+  background: var(--uib-negro);
+  color: var(--uib-dorado);
+  letter-spacing: 0.5px;
+}
+
+.nota-confirmacion {
+  color: var(--uib-gris-texto);
+}
+
+.tarjeta-pedido {
+  margin: var(--uib-esp-5) 0;
+  padding: var(--uib-esp-4);
+  text-align: left;
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+}
+
+.tarjeta-pedido h2 {
+  font-size: var(--uib-h3);
+}
+
+.tarjeta-pedido h2::after {
+  display: none;
+}
+
+.conf-productos li {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: var(--uib-esp-3);
+  padding: var(--uib-esp-2) 0;
+  border-bottom: 1px solid var(--uib-gris-borde);
+}
+
+.conf-productos img {
+  width: 56px;
+  border-radius: 6px;
+  background: var(--uib-gris-claro);
+}
+
+.tarjeta-pedido dl > div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: var(--uib-esp-3);
+  padding: var(--uib-esp-2) 0;
+}
+
+.tarjeta-pedido dt {
+  font-weight: 600;
+}
+
+.tarjeta-pedido dd {
+  margin: 0;
+}
+
+.tarjeta-pedido .fila-total {
+  display: flex !important;
+  justify-content: space-between;
+}
+
+.nota-pago {
+  margin: var(--uib-esp-3) 0 0;
+  padding: var(--uib-esp-3);
+  background: var(--uib-gris-claro);
+  border-radius: var(--uib-radio-boton);
+  font-size: 0.875rem;
+}
+
+/* ---------- 16. Movimiento reducido ---------- */
 /* Respeta a quien desactivó las animaciones en su sistema */
 @media (prefers-reduced-motion: reduce) {
   *,

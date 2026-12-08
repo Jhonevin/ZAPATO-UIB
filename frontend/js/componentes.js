@@ -34,6 +34,9 @@
     "novedades",
     "buscar",
     "producto",
+    "carrito",
+    "checkout",
+    "confirmacion",
     "contacto",
   ]);
 

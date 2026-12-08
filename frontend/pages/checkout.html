@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- ===== Metadatos ===== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finalizar compra | ZAPATO UIB</title>
+    <meta
+      name="description"
+      content="Ingresa tus datos de entrega y confirma tu pedido en ZAPATO UIB."
+    />
+    <meta name="theme-color" content="#0D0D0D" />
+    <!-- Página privada del proceso de compra: no se muestra en Google -->
+    <meta name="robots" content="noindex" />
+
+    <!-- ===== Favicon ===== -->
+    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg" />
+
+    <!-- ===== Bootstrap 5.3.9 e íconos 1.13.2 (CDN con versión fija + SRI) ===== -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+      crossorigin="anonymous"
+    />
+
+    <!-- ===== Tipografías (Google Fonts) ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ===== Estilos propios (después de Bootstrap para que ganen) ===== -->
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+  </head>
+
+  <body data-raiz="../" data-pagina="checkout">
+    <!-- Encabezado compartido: lo inserta js/componentes.js -->
+    <div id="encabezado"></div>
+
+    <main id="contenido">
+      <!-- Migas de pan -->
+      <nav class="migas" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="carrito.html">Carrito</a></li>
+          <li aria-current="page">Finalizar compra</li>
+        </ol>
+      </nav>
+
+      <section class="pagina-compra" aria-labelledby="titulo-checkout">
+        <h1 id="titulo-checkout">Finalizar compra</h1>
+
+        <!-- Si se llega sin productos -->
+        <div class="carrito-vacio" id="checkout-vacio" hidden>
+          <i class="bi bi-cart-x" aria-hidden="true"></i>
+          <p>
+            No hay productos para pagar. Agrega productos a tu carrito primero.
+          </p>
+          <a href="buscar.html" class="btn-primario">Ir al catálogo</a>
+        </div>
+
+        <div id="checkout-contenido">
+          <!-- Mientras no exista el inicio de sesión (Paso 14) -->
+          <p class="aviso-invitado">
+            <i class="bi bi-person" aria-hidden="true"></i>
+            Compras como invitado. Pronto podrás iniciar sesión para guardar tus
+            pedidos.
+          </p>
+
+          <form id="form-checkout" class="compra-layout" novalidate>
+            <div class="bloques-checkout">
+              <!-- 1. Contacto -->
+              <fieldset class="bloque-checkout">
+                <legend>
+                  <span class="numero-paso">1</span> Datos de contacto
+                </legend>
+                <div class="grid-campos">
+                  <div class="campo">
+                    <label for="ck-nombre">Nombre</label>
+                    <input
+                      type="text"
+                      id="ck-nombre"
+                      name="nombre"
+                      required
+                      minlength="2"
+                      maxlength="60"
+                      autocomplete="given-name"
+                    />
+                    <p class="campo-error" id="error-nombre"></p>
+                  </div>
+                  <div class="campo">
+                    <label for="ck-apellido">Apellido</label>
+                    <input
+                      type="text"
+                      id="ck-apellido"
+                      name="apellido"
+                      required
+                      minlength="2"
+                      maxlength="60"
+                      autocomplete="family-name"
+                    />
+                    <p class="campo-error" id="error-apellido"></p>
+                  </div>
+                  <div class="campo">
+                    <label for="ck-correo">Correo electrónico</label>
+                    <input
+                      type="email"
+                      id="ck-correo"
+                      name="correo"
+                      required
+                      maxlength="120"
+                      placeholder="nombre@correo.com"
+                      autocomplete="email"
+                    />
+                    <p class="campo-error" id="error-correo"></p>
+                  </div>
+                  <div class="campo">
+                    <label for="ck-celular">Celular</label>
+                    <input
+                      type="tel"
+                      id="ck-celular"
+                      name="celular"
+                      required
+                      pattern="3[0-9]{9}"
+                      maxlength="10"
+                      inputmode="numeric"
+                      placeholder="3001234567"
+                      autocomplete="tel-national"
+                    />
+                    <p class="campo-error" id="error-celular"></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- 2. Dirección -->
+              <fieldset class="bloque-checkout">
+                <legend>
+                  <span class="numero-paso">2</span> Dirección de entrega
+                </legend>
+                <div class="grid-campos">
+                  <div class="campo">
+                    <label for="ck-departamento">Departamento</label>
+                    <select id="ck-departamento" name="departamento" required>
+                      <option value="">Selecciona…</option>
+                    </select>
+                    <p class="campo-error" id="error-departamento"></p>
+                  </div>
+                  <div class="campo">
+                    <label for="ck-ciudad">Ciudad o municipio</label>
+                    <input
+                      type="text"
+                      id="ck-ciudad"
+                      name="ciudad"
+                      required
+                      minlength="2"
+                      maxlength="60"
+                      autocomplete="address-level2"
+                    />
+                    <p class="campo-error" id="error-ciudad"></p>
+                  </div>
+                  <div class="campo campo-ancho">
+                    <label for="ck-direccion">Dirección</label>
+                    <input
+                      type="text"
+                      id="ck-direccion"
+                      name="direccion"
+                      required
+                      minlength="5"
+                      maxlength="120"
+                      placeholder="Calle 10 # 20-30, apto 401"
+                      autocomplete="street-address"
+                    />
+                    <p class="campo-error" id="error-direccion"></p>
+                  </div>
+                  <div class="campo">
+                    <label for="ck-barrio">Barrio (opcional)</label>
+                    <input
+                      type="text"
+                      id="ck-barrio"
+                      name="barrio"
+                      maxlength="60"
+                    />
+                    <p class="campo-error" id="error-barrio"></p>
+                  </div>
+                  <div class="campo">
+                    <label for="ck-indicaciones">Indicaciones (opcional)</label>
+                    <input
+                      type="text"
+                      id="ck-indicaciones"
+                      name="indicaciones"
+                      maxlength="120"
+                      placeholder="Portería, casa esquinera…"
+                    />
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- 3. Envío -->
+              <fieldset class="bloque-checkout">
+                <legend>
+                  <span class="numero-paso">3</span> Método de envío
+                </legend>
+                <label class="opcion-radio">
+                  <input type="radio" name="envio" value="estandar" checked />
+                  <span><b>Estándar</b> · 3 a 5 días hábiles</span>
+                  <span class="precio-opcion" id="precio-envio-estandar"></span>
+                </label>
+                <label class="opcion-radio">
+                  <input type="radio" name="envio" value="express" />
+                  <span><b>Express</b> · 1 a 2 días hábiles</span>
+                  <span class="precio-opcion" id="precio-envio-express"></span>
+                </label>
+              </fieldset>
+
+              <!-- 4. Pago (simulado: nunca se piden datos de tarjeta) -->
+              <fieldset class="bloque-checkout">
+                <legend>
+                  <span class="numero-paso">4</span> Método de pago
+                </legend>
+                <label class="opcion-radio">
+                  <input type="radio" name="pago" value="demo" checked />
+                  <span
+                    ><b>Pago de demostración</b> · no se cobra nada (pruebas del
+                    portafolio)</span
+                  >
+                </label>
+                <label class="opcion-radio">
+                  <input type="radio" name="pago" value="transferencia" />
+                  <span
+                    ><b>Transferencia bancaria</b> · te enviamos los datos al
+                    correo</span
+                  >
+                </label>
+                <label class="opcion-radio">
+                  <input type="radio" name="pago" value="contraentrega" />
+                  <span><b>Contra entrega</b> · pagas al recibir</span>
+                </label>
+              </fieldset>
+            </div>
+
+            <!-- Resumen del pedido -->
+            <aside class="resumen-compra" aria-labelledby="titulo-pedido">
+              <h2 id="titulo-pedido">Tu pedido</h2>
+              <ul class="resumen-lineas" id="resumen-lineas"></ul>
+              <dl>
+                <div>
+                  <dt>Subtotal</dt>
+                  <dd id="ck-subtotal">$0</dd>
+                </div>
+                <div class="fila-descuento" id="ck-fila-descuentos">
+                  <dt>Descuentos aplicados</dt>
+                  <dd id="ck-descuentos">$0</dd>
+                </div>
+                <div>
+                  <dt>Envío</dt>
+                  <dd id="ck-envio">$0</dd>
+                </div>
+                <div class="fila-total">
+                  <dt>Total</dt>
+                  <dd id="ck-total">$0</dd>
+                </div>
+              </dl>
+              <button type="submit" class="btn-comprar btn-bloque">
+                Confirmar pedido
+              </button>
+              <p class="campo-error" id="aviso-checkout" role="alert"></p>
+              <p class="nota-segura">
+                <i class="bi bi-lock" aria-hidden="true"></i> No pedimos ni
+                guardamos datos de tarjetas.
+              </p>
+              <a href="carrito.html" class="enlace-volver"
+                ><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al
+                carrito</a
+              >
+            </aside>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de página compartido: lo inserta js/componentes.js -->
+    <div id="pie"></div>
+
+    <!-- ===== Componentes compartidos (primero: crea el header y el footer) ===== -->
+    <script src="../js/componentes.js" defer></script>
+
+    <!-- ===== Bootstrap JS (incluye Popper): menú lateral y carrusel ===== -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+      crossorigin="anonymous"
+      defer
+    ></script>
+
+    <!-- ===== JavaScript propio (después de Bootstrap: lo necesita) ===== -->
+    <script src="../js/catalogo.js" defer></script>
+    <script src="../js/carrito.js" defer></script>
+    <script src="../js/main.js" defer></script>
+    <script src="../js/checkout.js" defer></script>
+  </body>
+</html>
