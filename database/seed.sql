@@ -7,6 +7,9 @@
 
 USE zapato_uib;
 
+-- Asegura que tildes y ñ se guarden bien aunque se ejecute desde la terminal
+SET NAMES utf8mb4;
+
 START TRANSACTION;
 
 SET FOREIGN_KEY_CHECKS = 0;
