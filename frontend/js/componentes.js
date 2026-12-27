@@ -120,6 +120,9 @@
             <ul class="dropdown-menu dropdown-menu-end menu-usuario">
               <li><span class="dropdown-item-text correo-usuario" data-correo-usuario></span></li>
               <li><a class="dropdown-item" href="${ruta("perfil")}"><i class="bi bi-person" aria-hidden="true"></i> Mi cuenta</a></li>
+              <li data-solo-admin hidden>
+                <a class="dropdown-item enlace-admin" href="${raiz}admin/index.html"><i class="bi bi-speedometer2" aria-hidden="true"></i> Panel de administración</a>
+              </li>
               <li><hr class="dropdown-divider" /></li>
               <li>
                 <button class="dropdown-item cerrar-sesion" type="button" data-cerrar-sesion>
@@ -178,6 +181,7 @@
           </div>
           <div class="menu-sesion d-lg-none" data-sesion="usuario" hidden>
             <a href="${ruta("perfil")}">Mi cuenta</a>
+            <a href="${raiz}admin/index.html" data-solo-admin hidden>Panel de administración</a>
             <button type="button" data-cerrar-sesion>Cerrar sesión</button>
           </div>
         </div>
@@ -368,6 +372,9 @@
       const tipo = usuario ? "usuario" : "invitado";
       bloque.hidden = bloque.dataset.sesion !== tipo;
     });
+    // Opciones solo para administradores (la API también lo verifica)
+    const esAdmin = usuario?.rol === "admin";
+    document.querySelectorAll("[data-solo-admin]").forEach((el) => (el.hidden = !esAdmin));
     if (!usuario) return;
 
     // textContent: el nombre nunca se interpreta como HTML
@@ -392,6 +399,33 @@
     document.dispatchEvent(new CustomEvent("sesion:lista", { detail: { usuario } }));
     return usuario;
   });
+
+  /* ---------- Aviso general de una sola vez ----------
+     Otra página deja un mensaje antes de redirigir (ej.: "No tienes permiso")
+     y aquí se muestra arriba del contenido durante unos segundos. */
+  const CLAVE_AVISO = "uib-aviso";
+  try {
+    const aviso = sessionStorage.getItem(CLAVE_AVISO);
+    if (aviso) {
+      sessionStorage.removeItem(CLAVE_AVISO);
+      const caja = document.createElement("div");
+      caja.className = "aviso-global";
+      caja.setAttribute("role", "alert");
+      caja.textContent = aviso; // textContent: nunca se interpreta como HTML
+      document.getElementById("contenido")?.prepend(caja);
+      setTimeout(() => caja.remove(), 7000);
+    }
+  } catch {
+    // Navegador sin sessionStorage: no se muestra el aviso
+  }
+
+  window.dejarAvisoUIB = (texto) => {
+    try {
+      sessionStorage.setItem(CLAVE_AVISO, texto);
+    } catch {
+      // Sin sessionStorage
+    }
+  };
 
   // Cerrar sesión (menú del header en PC y menú lateral en celular)
   document.addEventListener("click", async (evento) => {

@@ -2298,3 +2298,171 @@ main > section > h2::after {
   text-decoration-color: var(--uib-dorado);
   text-underline-offset: 3px;
 }
+
+/* ---------- 18. Roles: panel de administración y avisos (Paso 15) ---------- */
+/* Aviso de una sola vez (ej.: "No tienes permiso...") */
+.aviso-global {
+  max-width: 1200px;
+  margin: var(--uib-esp-3) auto 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--uib-alerta);
+  background: #fff4e5;
+  color: #8a3c00;
+  font-weight: 500;
+}
+
+.enlace-admin {
+  font-weight: 600;
+}
+
+.admin-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--uib-esp-3);
+  margin-bottom: var(--uib-esp-4);
+}
+
+.admin-cabecera h1 {
+  margin: 0;
+}
+
+.admin-etiqueta {
+  display: inline-flex;
+  gap: var(--uib-esp-1);
+  margin: 0 0 var(--uib-esp-1);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--uib-negro);
+  color: var(--uib-dorado);
+  font-size: var(--uib-texto-xs);
+  font-weight: 600;
+}
+
+.admin-saludo {
+  margin: var(--uib-esp-1) 0 0;
+  color: var(--uib-gris-texto);
+}
+
+.btn-actualizar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uib-esp-2);
+  padding: 0.6rem 1.1rem;
+  border: 2px solid var(--uib-negro);
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-blanco);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-actualizar:hover {
+  background: var(--uib-negro);
+  color: var(--uib-blanco);
+}
+
+.btn-actualizar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--uib-esp-3);
+}
+
+.admin-tarjeta {
+  display: flex;
+  gap: var(--uib-esp-3);
+  padding: var(--uib-esp-4);
+  background: var(--uib-blanco);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+  box-shadow: var(--uib-sombra-tarjeta);
+}
+
+.admin-tarjeta > i {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-negro);
+  color: var(--uib-dorado);
+  font-size: 1.25rem;
+}
+
+.admin-tarjeta h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--uib-gris-texto);
+}
+
+.admin-cifra {
+  margin: var(--uib-esp-1) 0;
+  font-family: var(--uib-fuente-titulos);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.admin-detalle {
+  margin: 0;
+  font-size: var(--uib-texto-xs);
+  color: var(--uib-gris-texto);
+}
+
+.admin-subtitulo {
+  margin: var(--uib-esp-6) 0 var(--uib-esp-3);
+  font-size: var(--uib-h3);
+}
+
+.admin-modulos {
+  display: grid;
+  gap: var(--uib-esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-modulo {
+  display: flex;
+  align-items: center;
+  gap: var(--uib-esp-3);
+  padding: var(--uib-esp-3);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+  background: var(--uib-blanco);
+}
+
+.admin-modulo > i {
+  font-size: 1.25rem;
+}
+
+.admin-modulo div {
+  flex: 1;
+}
+
+.admin-modulo h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.admin-modulo p {
+  margin: 0;
+  font-size: var(--uib-texto-xs);
+  color: var(--uib-gris-texto);
+}
+
+.admin-proximo {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--uib-gris-claro);
+  color: var(--uib-gris-texto);
+  font-size: var(--uib-texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}

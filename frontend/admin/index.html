@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- ===== Metadatos ===== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de administración | ZAPATO UIB</title>
+    <meta
+      name="description"
+      content="Panel de administración de ZAPATO UIB."
+    />
+    <meta name="theme-color" content="#0D0D0D" />
+    <!-- Panel privado: no debe aparecer en buscadores -->
+    <meta name="robots" content="noindex" />
+
+    <!-- ===== Favicon ===== -->
+    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg" />
+
+    <!-- ===== Bootstrap 5.3.9 e íconos 1.13.2 (CDN con versión fija + SRI) ===== -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+      crossorigin="anonymous"
+    />
+
+    <!-- ===== Tipografías (Google Fonts) ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ===== Estilos propios (después de Bootstrap para que ganen) ===== -->
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+  </head>
+
+  <!-- data-raiz="../": esta página está dentro de admin/ -->
+  <body data-raiz="../" data-pagina="admin">
+    <!-- Encabezado compartido: lo inserta js/componentes.js -->
+    <div id="encabezado"></div>
+
+    <main id="contenido">
+      <!-- Mientras se verifica la sesión no se muestra nada (evita que se vea un instante) -->
+      <section class="admin" id="panel-admin" aria-labelledby="titulo-admin" hidden>
+        <div class="admin-cabecera">
+          <div>
+            <p class="admin-etiqueta"><i class="bi bi-shield-lock" aria-hidden="true"></i> Solo administradores</p>
+            <h1 id="titulo-admin">Panel de administración</h1>
+            <p class="admin-saludo">Hola, <span data-nombre-usuario></span>. Este es el resumen de la tienda.</p>
+          </div>
+          <button type="button" class="btn-actualizar" id="actualizar-resumen">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+          </button>
+        </div>
+
+        <p class="auth-alerta" id="alerta-admin" role="alert" hidden></p>
+
+        <!-- Cifras generales: las llena js/admin.js con GET /api/admin/resumen -->
+        <div class="admin-tarjetas" aria-live="polite">
+            <article class="admin-tarjeta">
+              <i class="bi bi-box-seam" aria-hidden="true"></i>
+              <div>
+                <h2>Productos activos</h2>
+                <p class="admin-cifra" id="cifra-productos">–</p>
+                <p class="admin-detalle" id="cifra-productos-detalle">Cargando…</p>
+              </div>
+            </article>
+            <article class="admin-tarjeta">
+              <i class="bi bi-receipt" aria-hidden="true"></i>
+              <div>
+                <h2>Pedidos</h2>
+                <p class="admin-cifra" id="cifra-pedidos">–</p>
+                <p class="admin-detalle" id="cifra-pedidos-detalle">Cargando…</p>
+              </div>
+            </article>
+            <article class="admin-tarjeta">
+              <i class="bi bi-cash-coin" aria-hidden="true"></i>
+              <div>
+                <h2>Ventas</h2>
+                <p class="admin-cifra" id="cifra-ventas">–</p>
+                <p class="admin-detalle" id="cifra-ventas-detalle">Cargando…</p>
+              </div>
+            </article>
+            <article class="admin-tarjeta">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <div>
+                <h2>Clientes</h2>
+                <p class="admin-cifra" id="cifra-clientes">–</p>
+                <p class="admin-detalle" id="cifra-clientes-detalle">Cargando…</p>
+              </div>
+            </article>
+            <article class="admin-tarjeta">
+              <i class="bi bi-envelope" aria-hidden="true"></i>
+              <div>
+                <h2>Mensajes</h2>
+                <p class="admin-cifra" id="cifra-mensajes">–</p>
+                <p class="admin-detalle" id="cifra-mensajes-detalle">Cargando…</p>
+              </div>
+            </article>
+        </div>
+
+        <!-- Módulos que se construyen en los Pasos 19 y 20 -->
+        <h2 class="admin-subtitulo">Módulos</h2>
+        <ul class="admin-modulos">
+            <li class="admin-modulo">
+              <i class="bi bi-box-seam" aria-hidden="true"></i>
+              <div>
+                <h3>Productos</h3>
+                <p>Crear, editar y ocultar productos, tallas y precios.</p>
+              </div>
+              <span class="admin-proximo">Próximamente</span>
+            </li>
+            <li class="admin-modulo">
+              <i class="bi bi-receipt" aria-hidden="true"></i>
+              <div>
+                <h3>Pedidos</h3>
+                <p>Ver pedidos y cambiar su estado.</p>
+              </div>
+              <span class="admin-proximo">Próximamente</span>
+            </li>
+            <li class="admin-modulo">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <div>
+                <h3>Usuarios</h3>
+                <p>Consultar clientes y administradores.</p>
+              </div>
+              <span class="admin-proximo">Próximamente</span>
+            </li>
+            <li class="admin-modulo">
+              <i class="bi bi-envelope" aria-hidden="true"></i>
+              <div>
+                <h3>Mensajes</h3>
+                <p>Leer los mensajes del formulario de contacto.</p>
+              </div>
+              <span class="admin-proximo">Próximamente</span>
+            </li>
+            <li class="admin-modulo">
+              <i class="bi bi-bar-chart" aria-hidden="true"></i>
+              <div>
+                <h3>Reportes</h3>
+                <p>Ventas por fecha, productos más vendidos.</p>
+              </div>
+              <span class="admin-proximo">Próximamente</span>
+            </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Pie de página compartido: lo inserta js/componentes.js -->
+    <div id="pie"></div>
+
+    <!-- ===== Componentes compartidos (primero: crea el header y el footer) ===== -->
+    <script src="../js/componentes.js" defer></script>
+
+    <!-- ===== Bootstrap JS (incluye Popper): menú lateral y carrusel ===== -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+      crossorigin="anonymous"
+      defer
+    ></script>
+
+    <!-- ===== JavaScript propio (después de Bootstrap: lo necesita) ===== -->
+    <script src="../js/main.js" defer></script>
+    <script src="../js/admin.js" defer></script>
+  </body>
+</html>
