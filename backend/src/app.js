@@ -1,7 +1,7 @@
 /* =========================================================
    ZAPATO UIB – Configuración de Express
    Orden de los middlewares (importa):
-   seguridad → CORS → registro → JSON → rutas → 404 → errores
+   seguridad → CORS → registro → JSON y cookies → rutas → 404 → errores
    ========================================================= */
 "use strict";
 
@@ -9,6 +9,7 @@ const express = require("express");
 const helmet = require("helmet");
 const cors = require("cors");
 const morgan = require("morgan");
+const cookieParser = require("cookie-parser");
 
 const config = require("./config/env");
 const rutas = require("./routes");
@@ -29,14 +30,17 @@ app.use(
       if (!origen || config.origenesPermitidos.includes(origen)) return responder(null, true);
       return responder(null, false);
     },
+    // Permite que el navegador envíe la cookie de sesión (Paso 14)
+    credentials: true,
   }),
 );
 
 // 3. Registro de cada petición en la terminal (solo en desarrollo)
 if (!config.esProduccion) app.use(morgan("dev"));
 
-// 4. Leer cuerpos JSON (máximo 100 KB para evitar abusos)
+// 4. Leer cuerpos JSON (máximo 100 KB para evitar abusos) y las cookies
 app.use(express.json({ limit: "100kb" }));
+app.use(cookieParser());
 
 // 5. Rutas de la API
 app.get("/", (req, res) => {

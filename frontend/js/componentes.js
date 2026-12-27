@@ -38,6 +38,8 @@
     "checkout",
     "confirmacion",
     "contacto",
+    "login",
+    "registro",
   ]);
 
   const ruta = (archivo) => `${raiz}pages/${archivo}.html`;
@@ -99,13 +101,33 @@
             <i class="bi bi-search" aria-hidden="true"></i>
           </button>
 
-          <a href="${ruta("login")}" class="accion-icono">
-            <i class="bi bi-person" aria-hidden="true"></i>
-            <span class="texto-escritorio">Iniciar sesión</span>
-          </a>
-          <a href="${ruta("registro")}" class="d-none d-lg-inline">Registrarse</a>
-          <!-- Se mostrará cuando el usuario inicie sesión (Paso 14) -->
-          <a href="${ruta("perfil")}" hidden>Mi cuenta</a>
+          <!-- Sin sesión (visitante) -->
+          <div class="sesion-bloque" data-sesion="invitado">
+            <a href="${ruta("login")}" class="accion-icono">
+              <i class="bi bi-person" aria-hidden="true"></i>
+              <span class="texto-escritorio">Iniciar sesión</span>
+            </a>
+            <a href="${ruta("registro")}" class="d-none d-lg-inline">Registrarse</a>
+          </div>
+
+          <!-- Con sesión: menú desplegable "Hola, Nombre" (lo muestra js/componentes.js) -->
+          <div class="dropdown sesion-bloque" data-sesion="usuario" hidden>
+            <button class="accion-icono boton-usuario" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-check" aria-hidden="true"></i>
+              <span class="texto-escritorio">Hola, <span data-nombre-usuario></span></span>
+              <i class="bi bi-chevron-down flecha-usuario d-none d-lg-inline" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end menu-usuario">
+              <li><span class="dropdown-item-text correo-usuario" data-correo-usuario></span></li>
+              <li><a class="dropdown-item" href="${ruta("perfil")}"><i class="bi bi-person" aria-hidden="true"></i> Mi cuenta</a></li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <button class="dropdown-item cerrar-sesion" type="button" data-cerrar-sesion>
+                  <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión
+                </button>
+              </li>
+            </ul>
+          </div>
 
           <a href="${ruta("carrito")}" class="accion-icono carrito">
             <i class="bi bi-cart3" aria-hidden="true"></i>
@@ -150,9 +172,13 @@
             </ul>
           </nav>
 
-          <div class="menu-sesion d-lg-none">
+          <div class="menu-sesion d-lg-none" data-sesion="invitado">
             <a href="${ruta("login")}">Iniciar sesión</a>
             <a href="${ruta("registro")}">Registrarse</a>
+          </div>
+          <div class="menu-sesion d-lg-none" data-sesion="usuario" hidden>
+            <a href="${ruta("perfil")}">Mi cuenta</a>
+            <button type="button" data-cerrar-sesion>Cerrar sesión</button>
           </div>
         </div>
       </div>
@@ -303,5 +329,81 @@
   // Si el carrito cambia en otra pestaña, se actualiza aquí también
   window.addEventListener("storage", (evento) => {
     if (evento.key === CLAVE_CARRITO) actualizarContadorCarrito();
+  });
+
+  /* ---------- Conexión con la API (backend Node + Express) ----------
+     Se usa el MISMO nombre de host de la página (localhost o 127.0.0.1)
+     con el puerto 3000: así el navegador acepta la cookie de sesión.
+     ⚠ En producción esta dirección cambiará por la del servidor real. */
+  const API_URL = `http://${location.hostname || "localhost"}:3000/api`;
+
+  // Llama a la API y devuelve { ok, estado, datos }.
+  // credentials: "include" → envía y recibe la cookie de sesión.
+  // Si el servidor está apagado, lanza un error (quien llama lo maneja).
+  async function api(rutaApi, { metodo = "GET", datos } = {}) {
+    const respuesta = await fetch(`${API_URL}${rutaApi}`, {
+      method: metodo,
+      credentials: "include",
+      headers: datos ? { "Content-Type": "application/json" } : {},
+      body: datos ? JSON.stringify(datos) : undefined,
+    });
+
+    let cuerpo = null;
+    try {
+      cuerpo = await respuesta.json();
+    } catch {
+      cuerpo = null; // Respuesta sin JSON
+    }
+    return { ok: respuesta.ok, estado: respuesta.status, datos: cuerpo };
+  }
+
+  window.apiUIB = api;
+
+  /* ---------- Sesión del usuario en el header ----------
+     Pregunta a la API quién tiene la sesión y cambia el header:
+     visitante → "Iniciar sesión / Registrarse"
+     con sesión → "Hola, Nombre" + menú con "Cerrar sesión" */
+  function pintarSesion(usuario) {
+    document.querySelectorAll("[data-sesion]").forEach((bloque) => {
+      const tipo = usuario ? "usuario" : "invitado";
+      bloque.hidden = bloque.dataset.sesion !== tipo;
+    });
+    if (!usuario) return;
+
+    // textContent: el nombre nunca se interpreta como HTML
+    const primerNombre = usuario.nombre.split(" ")[0];
+    document.querySelectorAll("[data-nombre-usuario]").forEach((el) => (el.textContent = primerNombre));
+    document.querySelectorAll("[data-correo-usuario]").forEach((el) => (el.textContent = usuario.correo));
+  }
+
+  async function consultarSesion() {
+    try {
+      const { ok, datos } = await api("/auth/yo");
+      return ok && datos?.usuario ? datos.usuario : null;
+    } catch {
+      return null; // API apagada: la página funciona como visitante
+    }
+  }
+
+  // Otras páginas (login, registro, checkout...) pueden esperar esta promesa:
+  //   const usuario = await window.sesionUIB;
+  window.sesionUIB = consultarSesion().then((usuario) => {
+    pintarSesion(usuario);
+    document.dispatchEvent(new CustomEvent("sesion:lista", { detail: { usuario } }));
+    return usuario;
+  });
+
+  // Cerrar sesión (menú del header en PC y menú lateral en celular)
+  document.addEventListener("click", async (evento) => {
+    const boton = evento.target.closest("[data-cerrar-sesion]");
+    if (!boton) return;
+
+    boton.disabled = true;
+    try {
+      await api("/auth/logout", { metodo: "POST" });
+    } catch {
+      // Aunque el servidor no responda, se recarga la página
+    }
+    location.href = `${raiz}index.html`;
   });
 })();

@@ -2114,3 +2114,187 @@ main > section > h2::after {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- 17. Sesión: header, inicio de sesión y registro (Paso 14) ---------- */
+/* Bloques del header que cambian según haya sesión o no */
+[data-sesion][hidden] {
+  display: none !important;
+}
+
+.sesion-bloque {
+  display: flex;
+  align-items: center;
+  gap: var(--uib-esp-3);
+}
+
+.flecha-usuario {
+  font-size: 0.75rem;
+}
+
+.menu-usuario {
+  min-width: 15rem;
+  font-size: 0.9375rem;
+}
+
+.menu-usuario .dropdown-item i {
+  margin-right: var(--uib-esp-2);
+}
+
+.correo-usuario {
+  font-size: var(--uib-texto-xs);
+  color: var(--uib-gris-texto);
+  word-break: break-all;
+}
+
+.menu-usuario .cerrar-sesion {
+  color: var(--uib-error);
+}
+
+.menu-sesion button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-sesion button:hover {
+  color: var(--uib-dorado);
+}
+
+/* Tarjeta centrada de login / registro */
+.auth {
+  display: grid;
+  place-items: center;
+}
+
+.auth-tarjeta {
+  width: 100%;
+  max-width: 28rem;
+  padding: var(--uib-esp-5) var(--uib-esp-4);
+  background: var(--uib-blanco);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+  box-shadow: var(--uib-sombra-tarjeta);
+}
+
+.auth-tarjeta h1 {
+  margin-bottom: var(--uib-esp-1);
+  font-size: var(--uib-h2);
+}
+
+.auth-subtitulo {
+  margin-bottom: var(--uib-esp-4);
+  font-size: 0.9375rem;
+  color: var(--uib-gris-texto);
+}
+
+.auth-alerta {
+  margin: 0 0 var(--uib-esp-3);
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--uib-error);
+  background: #fdecea;
+  color: var(--uib-error);
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+
+.form-auth {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uib-esp-2);
+}
+
+/* Campo correcto: borde verde (el rojo ya existe en .campo) */
+.form-auth .campo [aria-invalid="false"] {
+  border-color: var(--uib-exito);
+}
+
+/* Contraseña con botón 👁 dentro del campo */
+.campo-contrasena {
+  position: relative;
+}
+
+.campo-contrasena input {
+  padding-right: 3rem;
+}
+
+.ver-contrasena {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--uib-radio-boton);
+  background: none;
+  color: var(--uib-gris-texto);
+  font-size: 1.15rem;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.ver-contrasena:hover {
+  color: var(--uib-negro);
+}
+
+/* Barra de seguridad de la contraseña (4 niveles) */
+.fuerza-contrasena {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: var(--uib-esp-2);
+}
+
+.fuerza-contrasena span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--uib-gris-borde);
+  transition: background-color var(--uib-transicion);
+}
+
+.fuerza-contrasena[data-nivel="1"] span:nth-child(-n + 1) {
+  background: var(--uib-error);
+}
+
+.fuerza-contrasena[data-nivel="2"] span:nth-child(-n + 2) {
+  background: var(--uib-alerta);
+}
+
+.fuerza-contrasena[data-nivel="3"] span:nth-child(-n + 3),
+.fuerza-contrasena[data-nivel="4"] span {
+  background: var(--uib-exito);
+}
+
+.fuerza-texto {
+  margin: var(--uib-esp-1) 0 0;
+  font-size: var(--uib-texto-xs);
+  color: var(--uib-gris-texto);
+}
+
+.btn-auth {
+  width: 100%;
+  margin-top: var(--uib-esp-2);
+}
+
+.btn-auth:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  transform: none;
+}
+
+.auth-pie {
+  margin: var(--uib-esp-4) 0 0;
+  text-align: center;
+  font-size: 0.9375rem;
+}
+
+.auth-pie a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--uib-dorado);
+  text-underline-offset: 3px;
+}

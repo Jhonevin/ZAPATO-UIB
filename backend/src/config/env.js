@@ -6,12 +6,22 @@
 "use strict";
 
 // Variables que deben existir en .env
-const OBLIGATORIAS = ["DB_HOST", "DB_USUARIO", "DB_CONTRASENA"];
+const OBLIGATORIAS = ["DB_HOST", "DB_USUARIO", "DB_CONTRASENA", "JWT_SECRETO"];
 
 const faltantes = OBLIGATORIAS.filter((nombre) => !process.env[nombre]);
 if (faltantes.length > 0) {
   console.error(`✘ Faltan variables en backend/.env: ${faltantes.join(", ")}`);
   console.error("  Copia .env.example como .env y completa los valores.");
+  if (faltantes.includes("JWT_SECRETO")) {
+    console.error("  Para JWT_SECRETO ejecuta (dentro de backend):  node scripts/generar-secreto.js");
+  }
+  process.exit(1);
+}
+
+// Una clave corta se puede adivinar: mínimo 32 caracteres
+if (process.env.JWT_SECRETO.length < 32) {
+  console.error("✘ JWT_SECRETO es demasiado corto (mínimo 32 caracteres).");
+  console.error("  Bórralo del .env y ejecuta:  node scripts/generar-secreto.js");
   process.exit(1);
 }
 
@@ -24,16 +34,20 @@ const config = {
     puerto: Number(process.env.DB_PUERTO) || 3306,
     usuario: process.env.DB_USUARIO,
     contrasena: process.env.DB_CONTRASENA,
-    // Vacío hasta el Paso 12 (todavía no existe la base de datos)
     nombre: process.env.DB_NOMBRE || "",
     // Opcional: certificado de MySQL para conectar con TLS (cifrado)
     sslCa: process.env.DB_SSL_CA || "",
   },
 
+  // Sesiones (Paso 14): token JWT guardado en una cookie httpOnly
+  sesion: {
+    secreto: process.env.JWT_SECRETO,
+    duracionHoras: 2,
+    cookie: "uib_sesion",
+  },
+
   // Páginas que pueden llamar a la API (Live Server del frontend)
-  origenesPermitidos: (
-    process.env.CORS_ORIGENES || "http://127.0.0.1:5500,http://localhost:5500"
-  )
+  origenesPermitidos: (process.env.CORS_ORIGENES || "http://127.0.0.1:5500,http://localhost:5500")
     .split(",")
     .map((origen) => origen.trim())
     .filter(Boolean),
