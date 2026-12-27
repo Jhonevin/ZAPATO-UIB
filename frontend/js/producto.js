@@ -211,8 +211,11 @@ function iniciarCompra(producto) {
     }
   });
 
+  // Carrito con sesión (MySQL) o del navegador: se prepara una vez
+  const carritoPreparado = Carrito.iniciar().catch(() => null);
+
   // Agregar al carrito / Comprar ahora
-  formulario.addEventListener("submit", (evento) => {
+  formulario.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     aviso.textContent = "";
     aviso.className = "aviso-carrito";
@@ -228,6 +231,8 @@ function iniciarCompra(producto) {
       return;
     }
 
+    await carritoPreparado;
+
     // No más unidades de las que hay en esa talla (contando las del carrito)
     const disponiblesTalla = stockDeTalla(talla) - enCarritoTalla(talla);
     if (disponiblesTalla <= 0) {
@@ -236,13 +241,29 @@ function iniciarCompra(producto) {
       return;
     }
 
-    const resultado = Carrito.agregar({
-      id: producto.id,
-      talla,
-      color,
-      cantidad: Math.min(Number(campoCantidad.value) || 1, disponiblesTalla),
-      inventario: producto.inventario,
-    });
+    // Mientras responde el servidor los botones quedan bloqueados (evita doble clic)
+    const botones = formulario.querySelectorAll("button[type=submit]");
+    botones.forEach((b) => (b.disabled = true));
+    let resultado;
+    try {
+      resultado = await Carrito.agregar({
+        id: producto.id,
+        talla,
+        color,
+        cantidad: Math.min(Number(campoCantidad.value) || 1, disponiblesTalla),
+        inventario: producto.inventario,
+      });
+    } catch {
+      resultado = { agregadas: 0, guardado: true, error: "No pudimos conectar con el servidor. Intenta de nuevo." };
+    } finally {
+      botones.forEach((b) => (b.disabled = false));
+    }
+
+    if (resultado.error) {
+      aviso.textContent = resultado.error;
+      aviso.classList.add("error");
+      return;
+    }
 
     if (!resultado.guardado) {
       aviso.textContent = "No se pudo guardar el carrito en este navegador. Revisa que no estés en modo privado.";
@@ -251,7 +272,7 @@ function iniciarCompra(producto) {
     }
 
     if (resultado.agregadas === 0) {
-      aviso.textContent = `Ya tienes en el carrito todas las unidades disponibles (${producto.inventario}).`;
+      aviso.textContent = resultado.mensaje || `Ya tienes en el carrito todas las unidades disponibles (${producto.inventario}).`;
       aviso.classList.add("error");
       return;
     }

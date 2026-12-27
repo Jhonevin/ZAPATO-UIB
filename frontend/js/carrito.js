@@ -7,11 +7,13 @@
    - Página pages/carrito.html: se dibuja con iniciarPaginaCarrito()
    Los precios e inventario vienen de la API (MySQL): calcularTotales usa
    CATALOGO, que se llena con cargarCatalogo() (js/catalogo.js).
-   ⚠ En el Paso 17 el carrito se guardará en el servidor (MySQL).
+   Desde el Paso 17: con sesión el carrito se guarda en MySQL (API /api/carrito);
+   sin sesión sigue en el navegador y se une al iniciar sesión.
    ========================================================= */
 "use strict";
 
-/* ---------- Reglas de envío (valores de prueba: cambiarlos aquí) ---------- */
+/* ---------- Reglas de envío ----------
+   ⚠ Deben ser iguales a backend/src/config/tienda.js (el servidor calcula el total real) */
 const ENVIOS = {
   estandar: {
     nombre: "Estándar",
@@ -32,13 +34,32 @@ const CANTIDAD_MAXIMA_LINEA = 10;
 const Carrito = (() => {
   const CLAVE = "uib-carrito";
 
-  function leer() {
+  /* Dos formas de guardar el carrito:
+     - "local": visitante sin sesión → localStorage del navegador
+     - "servidor": con sesión → MySQL (tabla carrito_items) a través de la API
+     En modo servidor se guarda aquí una copia (cache) de lo que devolvió la API. */
+  let modo = "local";
+  let cache = [];
+
+  function leerLocal() {
     try {
       const datos = JSON.parse(localStorage.getItem(CLAVE));
       return Array.isArray(datos) ? datos : [];
     } catch {
       return [];
     }
+  }
+
+  function leer() {
+    if (modo !== "servidor") return leerLocal();
+    return cache.map((i) => ({
+      id: i.id,
+      talla: i.talla,
+      color: i.color,
+      cantidad: i.cantidad,
+      lineaId: i.lineaId,
+      stockTalla: i.stockTalla,
+    }));
   }
 
   function guardar(items) {
@@ -53,6 +74,39 @@ const Carrito = (() => {
     return guardado;
   }
 
+  /**
+   * Decide el modo según la sesión. Lo llaman producto.js, carrito.js y checkout.js
+   * antes de usar el carrito. Devuelve el usuario (o null si es visitante).
+   * js/componentes.js ya unió el carrito del navegador con el del servidor.
+   */
+  async function iniciar() {
+    const estado = (await window.carritoUIB) || {};
+    if (!estado.usuario) {
+      modo = "local";
+      return null;
+    }
+    modo = "servidor";
+    if (!estado.items) throw new Error("No se pudo cargar el carrito del servidor.");
+    cache = estado.items;
+    return estado.usuario;
+  }
+
+  // Llama a la API y guarda el carrito actualizado que viene en la respuesta
+  async function servidor(ruta, opciones) {
+    const r = await window.apiUIB(ruta, opciones);
+    const carrito = r.datos?.datos;
+    if (r.ok && carrito?.items) {
+      cache = carrito.items;
+      if (typeof window.actualizarContadorCarrito === "function")
+        window.actualizarContadorCarrito(carrito.unidades);
+    }
+    return { ok: r.ok, mensaje: r.datos?.mensaje, agregadas: r.datos?.agregadas };
+  }
+
+  async function recargar() {
+    if (modo === "servidor") await servidor("/carrito");
+  }
+
   // Unidades de un producto que ya están en el carrito (todas sus tallas y colores)
   function unidadesDe(id, items = leer()) {
     return items
@@ -61,11 +115,20 @@ const Carrito = (() => {
   }
 
   /**
-   * Agrega unidades sin pasar del inventario del producto
-   * (sumando todas sus tallas y colores ya guardados).
+   * Agrega unidades sin pasar del inventario.
+   * Con sesión decide el SERVIDOR (stock real de la talla en MySQL).
    */
-  function agregar({ id, talla, color, cantidad, inventario }) {
-    const items = leer();
+  async function agregar({ id, talla, color, cantidad, inventario }) {
+    if (modo === "servidor") {
+      const r = await servidor("/carrito", {
+        metodo: "POST",
+        datos: { productoId: id, talla, color, cantidad },
+      });
+      if (!r.ok) return { agregadas: 0, guardado: true, error: r.mensaje || "No se pudo agregar al carrito." };
+      return { agregadas: r.agregadas || 0, guardado: true, mensaje: r.mensaje };
+    }
+
+    const items = leerLocal();
     const existente = items.find(
       (i) => i.id === id && i.talla === talla && i.color === color,
     );
@@ -73,7 +136,7 @@ const Carrito = (() => {
     const enOtrasLineas = unidadesDe(id, items) - enCarrito;
     const nuevaCantidad = Math.max(
       enCarrito,
-      Math.min(enCarrito + cantidad, inventario - enOtrasLineas),
+      Math.min(enCarrito + cantidad, inventario - enOtrasLineas, CANTIDAD_MAXIMA_LINEA),
     );
     const agregadas = nuevaCantidad - enCarrito;
 
@@ -88,9 +151,12 @@ const Carrito = (() => {
     return { agregadas: 0, enCarrito: nuevaCantidad, guardado: true };
   }
 
-  // Máximo de unidades permitido para una línea (inventario y tope por compra)
+  // Máximo de unidades permitido para una línea (stock de la talla o inventario, y tope por compra)
   function maximoLinea(indice, items, inventario) {
     const linea = items[indice];
+    if (linea.stockTalla !== undefined) {
+      return Math.max(1, Math.min(linea.stockTalla, CANTIDAD_MAXIMA_LINEA));
+    }
     const enOtrasLineas = unidadesDe(linea.id, items) - linea.cantidad;
     return Math.max(
       1,
@@ -98,22 +164,30 @@ const Carrito = (() => {
     );
   }
 
-  function cambiarCantidad(indice, cantidad, inventario) {
-    const items = leer();
-    if (!items[indice]) return;
-    const maximo = maximoLinea(indice, items, inventario);
-    items[indice].cantidad = Math.min(
-      Math.max(Math.round(cantidad) || 1, 1),
-      maximo,
-    );
+  async function cambiarCantidad(indice, cantidad, inventario) {
+    const nueva = Math.min(Math.max(Math.round(cantidad) || 1, 1), CANTIDAD_MAXIMA_LINEA);
+    if (modo === "servidor") {
+      const linea = cache[indice];
+      if (!linea) return {};
+      return servidor(`/carrito/${linea.lineaId}`, { metodo: "PATCH", datos: { cantidad: nueva } });
+    }
+    const items = leerLocal();
+    if (!items[indice]) return {};
+    items[indice].cantidad = Math.min(nueva, maximoLinea(indice, items, inventario));
     guardar(items);
+    return { ok: true };
   }
 
   // Si ya existe una línea con la talla nueva (mismo producto y color), se unen
-  function cambiarTalla(indice, talla) {
-    const items = leer();
+  async function cambiarTalla(indice, talla) {
+    if (modo === "servidor") {
+      const linea = cache[indice];
+      if (!linea) return {};
+      return servidor(`/carrito/${linea.lineaId}`, { metodo: "PATCH", datos: { talla } });
+    }
+    const items = leerLocal();
     const linea = items[indice];
-    if (!linea || linea.talla === talla) return;
+    if (!linea || linea.talla === talla) return {};
     const otra = items.findIndex(
       (i, n) =>
         n !== indice &&
@@ -131,21 +205,37 @@ const Carrito = (() => {
       linea.talla = talla;
     }
     guardar(items);
+    return { ok: true };
   }
 
-  function eliminar(indice) {
-    const items = leer();
+  async function eliminar(indice) {
+    if (modo === "servidor") {
+      const linea = cache[indice];
+      return linea ? servidor(`/carrito/${linea.lineaId}`, { metodo: "DELETE" }) : {};
+    }
+    const items = leerLocal();
     items.splice(indice, 1);
     guardar(items);
+    return { ok: true };
   }
 
-  function vaciar() {
+  async function vaciar() {
+    if (modo === "servidor") return servidor("/carrito", { metodo: "DELETE" });
     guardar([]);
+    return { ok: true };
+  }
+
+  // Después de crear el pedido el servidor ya vació el carrito: solo se limpia la copia
+  function olvidar() {
+    cache = [];
+    if (typeof window.actualizarContadorCarrito === "function")
+      window.actualizarContadorCarrito(modo === "servidor" ? 0 : undefined);
   }
 
   /**
    * Calcula todo lo que se muestra en el resumen.
    * Usa los precios ACTUALES del catálogo (nunca los guardados en el navegador).
+   * ⚠ Es solo para mostrar: el total real del pedido lo calcula el servidor.
    */
   function calcularTotales(tipoEnvio = "estandar", items = leer()) {
     const lineas = items
@@ -192,6 +282,8 @@ const Carrito = (() => {
   }
 
   return {
+    iniciar,
+    recargar,
     leer,
     agregar,
     unidadesDe,
@@ -199,8 +291,12 @@ const Carrito = (() => {
     cambiarTalla,
     eliminar,
     vaciar,
+    olvidar,
     calcularTotales,
     maximoLinea,
+    get conSesion() {
+      return modo === "servidor";
+    },
   };
 })();
 
@@ -213,16 +309,15 @@ async function iniciarPaginaCarrito() {
   const lista = document.getElementById("lista-carrito");
   if (!lista) return; // No estamos en carrito.html
 
-  // Precios e inventario actuales desde la API (solo si hay algo en el carrito)
-  if (Carrito.leer().length > 0) {
-    try {
-      await cargarCatalogo();
-    } catch {
-      document.getElementById("carrito-vacio").hidden = true;
-      document.getElementById("carrito-contenido").hidden = false;
-      mostrarErrorCarga(document.getElementById("carrito-contenido"), () => location.reload());
-      return;
-    }
+  // Carrito del servidor (con sesión) o del navegador, y precios actuales de la API
+  try {
+    await Carrito.iniciar();
+    if (Carrito.leer().length > 0) await cargarCatalogo();
+  } catch {
+    document.getElementById("carrito-vacio").hidden = true;
+    document.getElementById("carrito-contenido").hidden = false;
+    mostrarErrorCarga(document.getElementById("carrito-contenido"), () => location.reload());
+    return;
   }
 
   const raiz = document.body.dataset.raiz || "";
@@ -318,24 +413,37 @@ async function iniciarPaginaCarrito() {
         : "¡Tienes envío gratis!";
   }
 
+  // Ejecuta un cambio (en el navegador o en el servidor) y redibuja.
+  // Mientras responde el servidor, la lista no acepta más clics.
+  async function cambiar(accion, mensajeExito) {
+    lista.setAttribute("aria-busy", "true");
+    lista.classList.add("ocupado");
+    try {
+      const r = (await accion()) || {};
+      pintar(r.ok === false ? r.mensaje || "No se pudo hacer el cambio." : r.mensaje || mensajeExito);
+    } catch {
+      pintar("No pudimos conectar con el servidor. Intenta de nuevo.");
+    } finally {
+      lista.removeAttribute("aria-busy");
+      lista.classList.remove("ocupado");
+    }
+  }
+
   // Un solo escuchador para todas las líneas (delegación de eventos)
   lista.addEventListener("click", (evento) => {
     const linea = evento.target.closest(".linea-carrito");
-    if (!linea) return;
+    if (!linea || lista.classList.contains("ocupado")) return;
     const indice = Number(linea.dataset.indice);
     const inventario = Number(linea.dataset.inventario);
     const cantidad = Number(linea.querySelector(".cantidad-linea").textContent);
 
     if (evento.target.closest(".sumar")) {
-      Carrito.cambiarCantidad(indice, cantidad + 1, inventario);
-      pintar("Cantidad actualizada.");
+      cambiar(() => Carrito.cambiarCantidad(indice, cantidad + 1, inventario), "Cantidad actualizada.");
     } else if (evento.target.closest(".restar")) {
-      Carrito.cambiarCantidad(indice, cantidad - 1, inventario);
-      pintar("Cantidad actualizada.");
+      cambiar(() => Carrito.cambiarCantidad(indice, cantidad - 1, inventario), "Cantidad actualizada.");
     } else if (evento.target.closest(".btn-eliminar")) {
       const nombre = linea.querySelector(".linea-nombre").textContent.trim();
-      Carrito.eliminar(indice);
-      pintar(`${nombre} se eliminó del carrito.`);
+      cambiar(() => Carrito.eliminar(indice), `${nombre} se eliminó del carrito.`);
     }
   });
 
@@ -344,17 +452,16 @@ async function iniciarPaginaCarrito() {
     const indice = Number(
       evento.target.closest(".linea-carrito").dataset.indice,
     );
-    Carrito.cambiarTalla(indice, Number(evento.target.value));
-    pintar(`Talla cambiada a ${evento.target.value}.`);
+    const talla = Number(evento.target.value);
+    cambiar(() => Carrito.cambiarTalla(indice, talla), `Talla cambiada a ${talla}.`);
   });
 
   // Vaciar: se confirma en una ventana (modal de Bootstrap)
   document.getElementById("confirmar-vaciar").addEventListener("click", () => {
-    Carrito.vaciar();
     const modal = document.getElementById("modalVaciar");
     if (typeof bootstrap !== "undefined")
       bootstrap.Modal.getOrCreateInstance(modal).hide();
-    pintar("Se vació el carrito.");
+    cambiar(() => Carrito.vaciar(), "Se vació el carrito.");
   });
 
   // Si el carrito cambia en otra pestaña, se redibuja

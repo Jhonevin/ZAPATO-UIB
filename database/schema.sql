@@ -115,14 +115,18 @@ CREATE TABLE producto_colores (
 -- ---------------------------------------------------------
 CREATE TABLE pedidos (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  numero          CHAR(17)     NOT NULL COMMENT 'UIB-AAAAMMDD-NNNN',
+  numero          VARCHAR(20)  NOT NULL COMMENT 'UIB-AAAAMMDD-NNNN',
   usuario_id      INT UNSIGNED NULL     COMMENT 'NULL = compra como invitado',
   nombre_cliente  VARCHAR(60)  NOT NULL,
   correo          VARCHAR(120) NOT NULL,
   telefono        VARCHAR(20)  NOT NULL,
   direccion       VARCHAR(150) NOT NULL,
   ciudad          VARCHAR(60)  NOT NULL,
+  departamento    VARCHAR(40)  NOT NULL DEFAULT '',
+  barrio          VARCHAR(60)  NULL,
+  indicaciones    VARCHAR(200) NULL,
   envio           ENUM('estandar','express') NOT NULL DEFAULT 'estandar',
+  metodo_pago     ENUM('demo','transferencia','contraentrega') NOT NULL DEFAULT 'demo',
   subtotal        INT UNSIGNED NOT NULL,
   descuento       INT UNSIGNED NOT NULL DEFAULT 0,
   costo_envio     INT UNSIGNED NOT NULL DEFAULT 0,
@@ -157,6 +161,26 @@ CREATE TABLE pedido_detalle (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------
+-- 10. carrito_items (carrito de cada usuario, Paso 17)
+-- ---------------------------------------------------------
+CREATE TABLE carrito_items (
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id      INT UNSIGNED     NOT NULL,
+  producto_id     INT UNSIGNED     NOT NULL,
+  talla           TINYINT UNSIGNED NOT NULL,
+  color           VARCHAR(20)      NOT NULL,
+  cantidad        TINYINT UNSIGNED NOT NULL,
+  creado_en       DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  actualizado_en  DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT uq_carrito_linea UNIQUE (usuario_id, producto_id, talla, color),
+  CONSTRAINT fk_carrito_usuario FOREIGN KEY (usuario_id)
+    REFERENCES usuarios (id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_carrito_producto FOREIGN KEY (producto_id)
+    REFERENCES productos (id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT ck_carrito_cantidad CHECK (cantidad BETWEEN 1 AND 10)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
 -- 9. mensajes_contacto (formulario de contacto)
 -- ---------------------------------------------------------
 CREATE TABLE mensajes_contacto (
@@ -170,5 +194,5 @@ CREATE TABLE mensajes_contacto (
   INDEX ix_mensajes_leido (leido, creado_en)
 ) ENGINE=InnoDB;
 
--- Comprobación rápida: deben aparecer 9 tablas
+-- Comprobación rápida: deben aparecer 10 tablas
 SHOW TABLES;

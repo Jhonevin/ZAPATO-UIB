@@ -309,30 +309,36 @@
   window.resolverRuta = (direccion) => redirigirSiNoExiste(direccion) || new URL(direccion, location.href).href;
 
   /* ---------- Contador del carrito en el header ----------
-     Lee el carrito guardado en el navegador (js/carrito.js lo escribe)
-     y muestra el total de unidades en TODAS las páginas. */
+     Visitante: cuenta el carrito guardado en el navegador (localStorage).
+     Con sesión (Paso 17): muestra las unidades que devuelve la API. */
   const CLAVE_CARRITO = "uib-carrito";
+  let unidadesServidor = null; // null = modo navegador
 
-  function actualizarContadorCarrito() {
-    let unidades = 0;
+  function leerCarritoLocal() {
     try {
       const items = JSON.parse(localStorage.getItem(CLAVE_CARRITO));
-      if (Array.isArray(items)) {
-        unidades = items.reduce((suma, item) => suma + (Number(item.cantidad) || 0), 0);
-      }
+      return Array.isArray(items) ? items : [];
     } catch {
-      unidades = 0; // Dato dañado o almacenamiento bloqueado
+      return []; // Dato dañado o almacenamiento bloqueado
     }
+  }
+
+  function actualizarContadorCarrito(unidades) {
+    if (typeof unidades === "number") unidadesServidor = unidades;
+    const total =
+      unidadesServidor !== null
+        ? unidadesServidor
+        : leerCarritoLocal().reduce((suma, item) => suma + (Number(item.cantidad) || 0), 0);
     const contador = document.getElementById("contador-carrito");
-    if (contador) contador.textContent = unidades;
+    if (contador) contador.textContent = total;
   }
 
   window.actualizarContadorCarrito = actualizarContadorCarrito;
   actualizarContadorCarrito();
 
-  // Si el carrito cambia en otra pestaña, se actualiza aquí también
+  // Si el carrito del navegador cambia en otra pestaña, se actualiza aquí también
   window.addEventListener("storage", (evento) => {
-    if (evento.key === CLAVE_CARRITO) actualizarContadorCarrito();
+    if (evento.key === CLAVE_CARRITO && unidadesServidor === null) actualizarContadorCarrito();
   });
 
   /* ---------- Conexión con la API (backend Node + Express) ----------
@@ -399,6 +405,43 @@
     document.dispatchEvent(new CustomEvent("sesion:lista", { detail: { usuario } }));
     return usuario;
   });
+
+  /* ---------- Carrito del servidor (Paso 17) ----------
+     Con sesión, el carrito vive en MySQL. Si el visitante había agregado
+     productos ANTES de iniciar sesión, se unen a su carrito del servidor
+     y se borran del navegador. js/carrito.js espera esta promesa:
+       const { usuario, items } = await window.carritoUIB;
+     items = null significa que la API no respondió. */
+  async function prepararCarrito(usuario) {
+    if (!usuario) return { usuario: null, items: [] };
+    try {
+      const locales = leerCarritoLocal()
+        .filter((i) => i && Number.isInteger(i.id) && Number.isInteger(i.talla))
+        .slice(0, 30)
+        .map((i) => ({ productoId: i.id, talla: i.talla, color: String(i.color || ""), cantidad: Math.min(Math.max(Number(i.cantidad) || 1, 1), 10) }));
+
+      let r;
+      if (locales.length > 0) {
+        r = await api("/carrito/fusionar", { metodo: "POST", datos: { items: locales } });
+        if (r.ok) {
+          try {
+            localStorage.removeItem(CLAVE_CARRITO);
+          } catch {
+            // Sin almacenamiento: no hay nada que borrar
+          }
+        }
+      }
+      if (!r || !r.ok) r = await api("/carrito");
+      if (!r.ok || !r.datos?.datos) return { usuario, items: null };
+
+      actualizarContadorCarrito(r.datos.datos.unidades);
+      return { usuario, items: r.datos.datos.items };
+    } catch {
+      return { usuario, items: null }; // API apagada
+    }
+  }
+
+  window.carritoUIB = window.sesionUIB.then(prepararCarrito);
 
   /* ---------- Aviso general de una sola vez ----------
      Otra página deja un mensaje antes de redirigir (ej.: "No tienes permiso")

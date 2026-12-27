@@ -2532,3 +2532,22 @@ main > section > h2::after {
   background: #fdecea;
   color: var(--uib-error);
 }
+
+/* ---------- 20. Carrito en el servidor y pedidos (Pasos 17 y 18) ---------- */
+/* Mientras la API responde, la lista del carrito no acepta más clics */
+.lista-carrito.ocupado,
+#lista-carrito.ocupado {
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.btn-comprar:disabled,
+.btn-agregar:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+#confirmacion[aria-busy="true"] {
+  opacity: 0.4;
+}
