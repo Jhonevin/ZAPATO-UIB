@@ -1,174 +1,106 @@
 /* =========================================================
-   ZAPATO UIB – Catálogo de productos (datos de prueba)
-   Los 8 productos del documento del proyecto (punto 9).
-   ⚠ Temporal: en el Paso 16 estos datos vendrán de MySQL
-     a través de la API (Node + Express). El resto del código
-     no cambia, solo de dónde salen los datos.
+   ZAPATO UIB – Catálogo de productos (datos desde MySQL)
+   Desde el Paso 16 los productos vienen de la API (Node + Express),
+   que los lee de la base de datos zapato_uib.
+   - pedirProductos(filtros) → lista (GET /api/productos)
+   - pedirProducto(id)       → detalle con stock por talla (GET /api/productos/:id)
+   - cargarCatalogo()        → todos los productos activos (se piden UNA sola vez)
+   Usa window.apiUIB (js/componentes.js).
    ========================================================= */
 "use strict";
 
-const CATALOGO = [
-  {
-    id: 1,
-    nombre: "UIB Runner Black",
-    referencia: "UIB-H001",
-    descripcion: "Tenis deportivos negros con detalles blancos, suela liviana y diseño para uso diario.",
-    precio: 189900,
-    precioOferta: 151920, // Oferta de prueba (-20 %)
-    genero: "hombre",
-    categoria: "deportivos",
+// Productos activos ya cargados (lo llena cargarCatalogo)
+let CATALOGO = [];
+
+// La API devuelve "assets/productos/uib-runner-black.webp";
+// las plantillas usan solo el nombre: "uib-runner-black"
+function nombreImagen(url) {
+  return String(url || "").split("/").pop().replace(/\.[a-z0-9]+$/i, "");
+}
+
+// Producto de la API → el formato que ya usan las páginas
+function desdeApi(p) {
+  return {
+    id: p.id,
+    nombre: p.nombre,
+    referencia: p.referencia,
+    descripcion: p.descripcion || "",
+    precio: p.precio,
+    precioOferta: p.precioOferta,
+    genero: p.genero,
+    categoria: p.categoria,
     marca: "ZAPATO UIB",
-    colores: ["negro"],
-    tallas: [38, 39, 40, 41, 42, 43, 44],
-    inventario: 24,
-    estado: "activo",
-    fechaPublicacion: "2026-11-20",
-    nuevo: false,
-    destacado: true,
-    ventas: 58,
-    imagen: "uib-runner-black",
-  },
-  {
-    id: 2,
-    nombre: "UIB Urban White",
-    referencia: "UIB-H002",
-    descripcion: "Tenis blancos de estilo urbano, ideales para combinar con prendas casuales.",
-    precio: 169900,
-    precioOferta: null,
-    genero: "hombre",
-    categoria: "casual",
-    marca: "ZAPATO UIB",
-    colores: ["blanco"],
-    tallas: [38, 39, 40, 41, 42, 43, 44],
-    inventario: 30,
-    estado: "activo",
-    fechaPublicacion: "2026-12-01",
-    nuevo: true,
-    destacado: false,
-    ventas: 41,
-    imagen: "uib-urban-white",
-  },
-  {
-    id: 3,
-    nombre: "UIB Executive Brown",
-    referencia: "UIB-H003",
-    descripcion: "Zapato formal de acabado marrón, diseñado para ocasiones especiales y ambientes profesionales.",
-    precio: 249900,
-    precioOferta: null,
-    genero: "hombre",
-    categoria: "formales",
-    marca: "ZAPATO UIB",
-    colores: ["marron"],
-    tallas: [39, 40, 41, 42, 43, 44],
-    inventario: 12,
-    estado: "activo",
-    fechaPublicacion: "2026-11-10",
-    nuevo: false,
-    destacado: true,
-    ventas: 22,
-    imagen: "uib-executive-brown",
-  },
-  {
-    id: 4,
-    nombre: "UIB Classic Boots",
-    referencia: "UIB-H004",
-    descripcion: "Botas casuales de color negro, con diseño moderno y suela resistente.",
-    precio: 279900,
-    precioOferta: null,
-    genero: "hombre",
-    categoria: "casual",
-    marca: "ZAPATO UIB",
-    colores: ["negro"],
-    tallas: [39, 40, 41, 42, 43, 44],
-    inventario: 4,
-    estado: "activo",
-    fechaPublicacion: "2026-12-03",
-    nuevo: true,
-    destacado: false,
-    ventas: 15,
-    imagen: "uib-classic-boots",
-  },
-  {
-    id: 5,
-    nombre: "UIB Bella White",
-    referencia: "UIB-M001",
-    descripcion: "Tenis femeninos blancos con detalles beige, ideales para un estilo casual y moderno.",
-    precio: 179900,
-    precioOferta: null,
-    genero: "mujer",
-    categoria: "casual",
-    marca: "ZAPATO UIB",
-    colores: ["blanco", "beige"],
-    tallas: [35, 36, 37, 38, 39, 40],
-    inventario: 26,
-    estado: "activo",
-    fechaPublicacion: "2026-11-25",
-    nuevo: false,
-    destacado: true,
-    ventas: 63,
-    imagen: "uib-bella-white",
-  },
-  {
-    id: 6,
-    nombre: "UIB Elegance Black",
-    referencia: "UIB-M002",
-    descripcion: "Tacones negros de diseño elegante para eventos y ocasiones especiales.",
-    precio: 219900,
-    precioOferta: null,
-    genero: "mujer",
-    categoria: "formales",
-    marca: "ZAPATO UIB",
-    colores: ["negro"],
-    tallas: [35, 36, 37, 38, 39, 40],
-    inventario: 10,
-    estado: "activo",
-    fechaPublicacion: "2026-12-04",
-    nuevo: true,
-    destacado: true,
-    ventas: 19,
-    imagen: "uib-elegance-black",
-  },
-  {
-    id: 7,
-    nombre: "UIB Summer Sandals",
-    referencia: "UIB-M003",
-    descripcion: "Sandalias beige con diseño ligero, cómodas para uso diario.",
-    precio: 119900,
-    precioOferta: 101900, // Oferta de prueba (-15 %)
-    genero: "mujer",
-    categoria: "casual",
-    marca: "ZAPATO UIB",
-    colores: ["beige"],
-    tallas: [35, 36, 37, 38, 39, 40],
-    inventario: 18,
-    estado: "activo",
-    fechaPublicacion: "2026-11-05",
-    nuevo: false,
-    destacado: false,
-    ventas: 47,
-    imagen: "uib-summer-sandals",
-  },
-  {
-    id: 8,
-    nombre: "UIB Sport Pink",
-    referencia: "UIB-M004",
-    descripcion: "Tenis deportivos con detalles rosados, diseño moderno y suela acolchada.",
-    precio: 194900,
-    precioOferta: null,
-    genero: "mujer",
-    categoria: "deportivos",
-    marca: "ZAPATO UIB",
-    colores: ["blanco", "rosado"],
-    tallas: [35, 36, 37, 38, 39, 40],
-    inventario: 20,
-    estado: "activo",
-    fechaPublicacion: "2026-12-05",
-    nuevo: true,
-    destacado: false,
-    ventas: 34,
-    imagen: "uib-sport-pink",
-  },
-];
+    // En la lista llegan como textos; en el detalle, como objetos con stock / nombre / hex
+    colores: (p.colores || []).map((c) => (typeof c === "string" ? c : c.clave)),
+    tallas: (p.tallas || []).map((t) => (typeof t === "number" ? t : t.talla)),
+    stockPorTalla: Object.fromEntries((p.tallas || []).filter((t) => typeof t === "object").map((t) => [t.talla, t.stock])),
+    inventario: p.inventario,
+    estado: "activo", // La API solo entrega productos activos
+    fechaPublicacion: p.fechaPublicacion,
+    nuevo: p.nuevo,
+    destacado: p.destacado,
+    ventas: p.ventas,
+    imagen: nombreImagen(p.imagen || p.imagenes?.[0]?.url),
+  };
+}
+
+// Lista de productos con filtros de la API. Pide todas las páginas (24 por vez).
+async function pedirProductos(filtros = {}) {
+  const productos = [];
+  let pagina = 1;
+  let paginas = 1;
+
+  do {
+    const parametros = new URLSearchParams({ limite: 24, pagina });
+    Object.entries(filtros).forEach(([clave, valor]) => {
+      if (valor !== undefined && valor !== null && valor !== "" && valor !== false) parametros.set(clave, valor === true ? "1" : valor);
+    });
+
+    const { ok, datos } = await window.apiUIB(`/productos?${parametros}`);
+    if (!ok || !datos?.ok) throw new Error(datos?.mensaje || "No se pudieron cargar los productos.");
+
+    productos.push(...datos.datos.map(desdeApi));
+    paginas = datos.paginacion.paginas;
+    pagina++;
+  } while (pagina <= paginas);
+
+  return productos;
+}
+
+// Detalle de un producto. null si no existe o está oculto (404).
+async function pedirProducto(id) {
+  const { ok, estado, datos } = await window.apiUIB(`/productos/${encodeURIComponent(id)}`);
+  if (estado === 404 || estado === 400) return null;
+  if (!ok || !datos?.ok) throw new Error(datos?.mensaje || "No se pudo cargar el producto.");
+  return desdeApi(datos.datos);
+}
+
+// Todos los productos activos, pedidos una sola vez por página
+let promesaCatalogo = null;
+function cargarCatalogo() {
+  if (!promesaCatalogo) {
+    promesaCatalogo = pedirProductos().then((lista) => {
+      CATALOGO = lista;
+      return lista;
+    });
+    // Si falla, se permite reintentar
+    promesaCatalogo.catch(() => (promesaCatalogo = null));
+  }
+  return promesaCatalogo;
+}
+
+/* ---------- Aviso cuando el servidor no responde ----------
+   Reemplaza el contenido del contenedor por un mensaje con botón "Reintentar" */
+function mostrarErrorCarga(contenedor, reintentar) {
+  if (!contenedor) return;
+  contenedor.innerHTML = `
+    <div class="error-carga" role="alert">
+      <i class="bi bi-wifi-off" aria-hidden="true"></i>
+      <p><strong>No pudimos cargar los productos.</strong><br />Revisa tu conexión o inténtalo de nuevo en unos segundos.</p>
+      <button type="button" class="btn-reintentar">Reintentar</button>
+    </div>`;
+  contenedor.querySelector(".btn-reintentar").addEventListener("click", reintentar, { once: true });
+}
 
 /* ---------- Textos para mostrar (los datos usan claves sin tildes) ---------- */
 const NOMBRES = {

@@ -35,11 +35,22 @@ const ERRORES_CHECKOUT = {
   direccion: "Escribe la dirección completa (mínimo 5 caracteres).",
 };
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   if (typeof Carrito === "undefined") {
     console.error("ZAPATO UIB: falta js/carrito.js antes de js/checkout.js");
     return;
   }
+
+  // En checkout.html los precios se confirman con la API antes de mostrar el resumen
+  if (document.getElementById("form-checkout") && Carrito.leer().length > 0) {
+    try {
+      await cargarCatalogo();
+    } catch {
+      mostrarErrorCarga(document.getElementById("checkout-contenido"), () => location.reload());
+      return;
+    }
+  }
+
   iniciarCheckout();
   mostrarConfirmacion();
 });

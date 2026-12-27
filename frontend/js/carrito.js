@@ -5,6 +5,8 @@
    - Objeto Carrito: leer, agregar, cambiar cantidad/talla, eliminar,
      vaciar y calcular totales (lo usan producto.js y checkout.js)
    - Página pages/carrito.html: se dibuja con iniciarPaginaCarrito()
+   Los precios e inventario vienen de la API (MySQL): calcularTotales usa
+   CATALOGO, que se llena con cargarCatalogo() (js/catalogo.js).
    ⚠ En el Paso 17 el carrito se guardará en el servidor (MySQL).
    ========================================================= */
 "use strict";
@@ -207,9 +209,21 @@ const Carrito = (() => {
    ========================================================= */
 document.addEventListener("DOMContentLoaded", iniciarPaginaCarrito);
 
-function iniciarPaginaCarrito() {
+async function iniciarPaginaCarrito() {
   const lista = document.getElementById("lista-carrito");
   if (!lista) return; // No estamos en carrito.html
+
+  // Precios e inventario actuales desde la API (solo si hay algo en el carrito)
+  if (Carrito.leer().length > 0) {
+    try {
+      await cargarCatalogo();
+    } catch {
+      document.getElementById("carrito-vacio").hidden = true;
+      document.getElementById("carrito-contenido").hidden = false;
+      mostrarErrorCarga(document.getElementById("carrito-contenido"), () => location.reload());
+      return;
+    }
+  }
 
   const raiz = document.body.dataset.raiz || "";
   const estado = document.getElementById("estado-carrito");

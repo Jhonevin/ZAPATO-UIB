@@ -1,8 +1,8 @@
 /* =========================================================
    ZAPATO UIB – Página de detalle de producto
    Una sola página para todos: pages/producto.html?id=1 ... ?id=8
-   Lee el id de la URL y arma la página con los datos de js/catalogo.js
-   (en el Paso 16 los datos vendrán de la API).
+   Lee el id de la URL y pide el producto a la API (GET /api/productos/:id),
+   con el stock real de cada talla guardado en MySQL.
    Depende de: catalogo.js, carrito.js, componentes.js y Bootstrap (modal)
    ========================================================= */
 "use strict";
@@ -11,14 +11,35 @@ const CANTIDAD_MAXIMA_POR_COMPRA = 10;
 
 const PAGINA_GENERO = { hombre: "hombres", mujer: "mujeres" };
 
-document.addEventListener("DOMContentLoaded", () => {
-  if (typeof CATALOGO === "undefined" || typeof Carrito === "undefined") {
+document.addEventListener("DOMContentLoaded", async () => {
+  if (typeof pedirProducto === "undefined" || typeof Carrito === "undefined") {
     console.error("ZAPATO UIB: faltan js/catalogo.js o js/carrito.js antes de js/producto.js");
     return;
   }
 
   const id = Number(new URLSearchParams(location.search).get("id"));
-  const producto = CATALOGO.find((p) => p.id === id && p.estado === "activo");
+  const detalle = document.getElementById("detalle-producto");
+  if (!Number.isInteger(id) || id < 1) {
+    mostrarNoEncontrado();
+    return;
+  }
+
+  // Mientras llega la respuesta de la API no se muestra el detalle vacío
+  detalle.setAttribute("aria-busy", "true");
+  detalle.style.visibility = "hidden";
+
+  let producto;
+  try {
+    producto = await pedirProducto(id);
+  } catch {
+    detalle.style.visibility = "";
+    detalle.removeAttribute("aria-busy");
+    mostrarErrorCarga(detalle, () => location.reload());
+    document.getElementById("seccion-relacionados").hidden = true;
+    return;
+  }
+  detalle.style.visibility = "";
+  detalle.removeAttribute("aria-busy");
 
   if (!producto) {
     mostrarNoEncontrado();
@@ -99,15 +120,16 @@ function pintarProducto(producto) {
     $("precio-ahorro").hidden = false;
   }
 
-  // Tallas (botones de opción)
+  // Tallas (botones de opción). Una talla con stock 0 se ve tachada y no se puede elegir
   $("opciones-talla").innerHTML = producto.tallas
-    .map(
-      (talla) => `
-      <label class="opcion-talla">
-        <input type="radio" name="talla" value="${talla}" />
-        <span>${talla}</span>
-      </label>`,
-    )
+    .map((talla) => {
+      const agotada = producto.stockPorTalla[talla] === 0;
+      return `
+      <label class="opcion-talla${agotada ? " agotada" : ""}" ${agotada ? 'title="Talla agotada"' : ""}>
+        <input type="radio" name="talla" value="${talla}" ${agotada ? "disabled" : ""} />
+        <span>${talla}</span>${agotada ? '<span class="visually-hidden"> (agotada)</span>' : ""}
+      </label>`;
+    })
     .join("");
 
   // Colores (si hay uno solo, queda elegido)
@@ -147,9 +169,16 @@ function iniciarCompra(producto) {
   const errorTalla = document.getElementById("error-talla");
   const aviso = document.getElementById("aviso-carrito");
   const grupoTallas = document.getElementById("opciones-talla");
-  const maximo = Math.max(1, Math.min(producto.inventario, CANTIDAD_MAXIMA_POR_COMPRA));
-
+  // Máximo según la talla elegida (stock real de MySQL) y el tope por compra
+  let maximo = Math.max(1, Math.min(producto.inventario, CANTIDAD_MAXIMA_POR_COMPRA));
   campoCantidad.max = maximo;
+
+  const stockDeTalla = (talla) => producto.stockPorTalla[talla] ?? producto.inventario;
+  // Unidades de esa talla que ya están en el carrito (cualquier color)
+  const enCarritoTalla = (talla) =>
+    Carrito.leer()
+      .filter((i) => i.id === producto.id && i.talla === talla)
+      .reduce((suma, i) => suma + i.cantidad, 0);
 
   // Producto agotado: no se puede comprar
   if (producto.inventario <= 0) {
@@ -169,9 +198,13 @@ function iniciarCompra(producto) {
   // Al elegir talla o color se actualiza el texto y se borra el error
   formulario.addEventListener("change", (evento) => {
     if (evento.target.name === "talla") {
-      document.getElementById("talla-elegida").textContent = evento.target.value;
+      const talla = Number(evento.target.value);
+      document.getElementById("talla-elegida").textContent = talla;
       errorTalla.textContent = "";
       grupoTallas.removeAttribute("aria-invalid");
+      maximo = Math.max(1, Math.min(stockDeTalla(talla), CANTIDAD_MAXIMA_POR_COMPRA));
+      campoCantidad.max = maximo;
+      fijarCantidad(campoCantidad.value);
     }
     if (evento.target.name === "color") {
       document.getElementById("color-elegido").textContent = NOMBRES.color[evento.target.value] || evento.target.value;
@@ -191,7 +224,15 @@ function iniciarCompra(producto) {
     if (!talla) {
       errorTalla.textContent = "Elige una talla.";
       grupoTallas.setAttribute("aria-invalid", "true");
-      grupoTallas.querySelector("input").focus();
+      grupoTallas.querySelector("input:not(:disabled)")?.focus();
+      return;
+    }
+
+    // No más unidades de las que hay en esa talla (contando las del carrito)
+    const disponiblesTalla = stockDeTalla(talla) - enCarritoTalla(talla);
+    if (disponiblesTalla <= 0) {
+      aviso.textContent = `Ya tienes en el carrito todas las unidades disponibles de la talla ${talla} (${stockDeTalla(talla)}).`;
+      aviso.classList.add("error");
       return;
     }
 
@@ -199,7 +240,7 @@ function iniciarCompra(producto) {
       id: producto.id,
       talla,
       color,
-      cantidad: Number(campoCantidad.value) || 1,
+      cantidad: Math.min(Number(campoCantidad.value) || 1, disponiblesTalla),
       inventario: producto.inventario,
     });
 
@@ -251,9 +292,16 @@ function iniciarZoom() {
 
 /* ---------- Productos relacionados ---------- */
 // Primero la misma categoría, luego el mismo género; nunca el producto actual
-function pintarRelacionados(producto) {
+async function pintarRelacionados(producto) {
   const contenedor = document.getElementById("relacionados");
   const raiz = document.body.dataset.raiz || "";
+
+  try {
+    await cargarCatalogo();
+  } catch {
+    document.getElementById("seccion-relacionados").hidden = true;
+    return;
+  }
 
   const puntaje = (p) => (p.categoria === producto.categoria ? 2 : 0) + (p.genero === producto.genero ? 1 : 0);
   const relacionados = CATALOGO.filter((p) => p.estado === "activo" && p.id !== producto.id && puntaje(p) > 0)

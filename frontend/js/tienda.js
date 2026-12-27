@@ -1,6 +1,11 @@
 /* =========================================================
    ZAPATO UIB – Catálogo, filtros, búsqueda y paginación
-   Depende de: js/catalogo.js (datos) y js/componentes.js
+   Depende de: js/catalogo.js (pide los datos a la API) y js/componentes.js
+   Desde el Paso 16:
+   - La API (MySQL) entrega los productos de cada página ya filtrados por
+     género, categoría, oferta, novedad y búsqueda.
+   - Los filtros del panel (talla, color, precio...) se aplican al instante
+     en el navegador sobre esos productos, sin esperar al servidor.
    - Inicio: llena las secciones con data-lista="destacados|nuevos|ofertas|vendidos"
    - Páginas de catálogo: <section class="catalogo" data-genero / data-categoria /
      data-oferta / data-nuevo / data-busqueda> con filtros, orden y paginación
@@ -10,7 +15,7 @@
 const PRODUCTOS_POR_PAGINA = 6;
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (typeof CATALOGO === "undefined") {
+  if (typeof pedirProductos === "undefined") {
     console.error("ZAPATO UIB: falta cargar js/catalogo.js antes de js/tienda.js");
     return;
   }
@@ -20,8 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const raizSitio = () => document.body.dataset.raiz || "";
 
-// Solo productos publicados
-const productosActivos = () => CATALOGO.filter((p) => p.estado === "activo");
+const AVISO_CARGANDO = '<p class="cargando-productos" role="status">Cargando productos…</p>';
 
 // Inserta tarjetas y avisa a main.js (favoritos) y a componentes.js (enlaces)
 function pintarTarjetas(contenedor, productos) {
@@ -31,7 +35,7 @@ function pintarTarjetas(contenedor, productos) {
 }
 
 /* ---------- 1. Secciones de la página de inicio ---------- */
-function llenarListasInicio() {
+async function llenarListasInicio() {
   const listas = {
     destacados: (lista) => lista.filter((p) => p.destacado),
     nuevos: (lista) => lista.filter((p) => p.nuevo),
@@ -39,16 +43,27 @@ function llenarListasInicio() {
     vendidos: (lista) => [...lista].sort((a, b) => b.ventas - a.ventas),
   };
 
-  document.querySelectorAll("[data-lista]").forEach((contenedor) => {
-    const elegir = listas[contenedor.dataset.lista];
-    if (!elegir) return;
+  const contenedores = [...document.querySelectorAll("[data-lista]")].filter((c) => listas[c.dataset.lista]);
+  if (contenedores.length === 0) return;
+
+  contenedores.forEach((c) => (c.innerHTML = AVISO_CARGANDO));
+
+  let productos;
+  try {
+    productos = await cargarCatalogo(); // Una sola petición para todas las secciones
+  } catch {
+    contenedores.forEach((c) => mostrarErrorCarga(c, llenarListasInicio));
+    return;
+  }
+
+  contenedores.forEach((contenedor) => {
     const limite = Number(contenedor.dataset.limite) || 4;
-    pintarTarjetas(contenedor, elegir(productosActivos()).slice(0, limite));
+    pintarTarjetas(contenedor, listas[contenedor.dataset.lista](productos).slice(0, limite));
   });
 }
 
 /* ---------- 2. Página de catálogo ---------- */
-function iniciarCatalogo() {
+async function iniciarCatalogo() {
   const seccion = document.querySelector(".catalogo");
   if (!seccion) return;
 
@@ -75,15 +90,17 @@ function iniciarCatalogo() {
     : "";
   mostrarBusqueda(busqueda);
 
-  // Productos base de esta página (antes de los filtros del usuario)
-  const base = productosActivos().filter(
-    (p) =>
-      (!fijo.genero || p.genero === fijo.genero) &&
-      (!fijo.categoria || p.categoria === fijo.categoria) &&
-      (!fijo.oferta || p.precioOferta) &&
-      (!fijo.nuevo || p.nuevo) &&
-      coincideBusqueda(p, busqueda),
-  );
+  // Productos base de esta página: la API los filtra en MySQL
+  listado.innerHTML = AVISO_CARGANDO;
+  resultado.textContent = "Cargando…";
+  let base;
+  try {
+    base = await pedirProductos({ ...fijo, q: busqueda.slice(0, 60) });
+  } catch {
+    resultado.textContent = "";
+    mostrarErrorCarga(listado, () => location.reload());
+    return;
+  }
 
   crearGruposDeFiltros(contenedorGrupos, base, fijo);
 
@@ -185,26 +202,9 @@ function iniciarCatalogo() {
   aplicar();
 }
 
-/* ---------- Búsqueda ---------- */
-// Busca por nombre, referencia, marca y categoría (también género y color,
-// para que "blanco" o "mujer" den resultados); todas las palabras deben aparecer
-function coincideBusqueda(producto, texto) {
-  if (!texto) return true;
-  const dondeBuscar = normalizar(
-    [
-      producto.nombre,
-      producto.referencia,
-      producto.marca,
-      producto.categoria,
-      NOMBRES.genero[producto.genero],
-      ...producto.colores.map((c) => NOMBRES.color[c] || c),
-    ].join(" "),
-  );
-  return normalizar(texto)
-    .split(/\s+/)
-    .every((palabra) => dondeBuscar.includes(palabra));
-}
-
+/* ---------- Búsqueda ----------
+   La hace la API (nombre, referencia, marca, categoría, género y color,
+   sin importar tildes ni mayúsculas). Aquí solo se muestra el texto buscado. */
 function mostrarBusqueda(texto) {
   const destino = document.getElementById("texto-busqueda");
   if (destino) destino.textContent = texto ? `“${texto}”` : "todos los productos";

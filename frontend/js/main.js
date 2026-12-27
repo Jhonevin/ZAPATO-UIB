@@ -146,7 +146,8 @@ function mostrarAnioActual() {
 }
 
 /* ---------- 4. Formulario de contacto ---------- */
-// Valida en el navegador. El envío real se hará cuando exista el backend (Node + Express).
+// Valida en el navegador y, desde el Paso 16, envía el mensaje a la API (POST /api/contacto),
+// que lo guarda en la tabla mensajes_contacto de MySQL.
 const MENSAJES_ERROR = {
   nombre: "Escribe tu nombre (mínimo 3 letras).",
   correo: "Escribe un correo válido, por ejemplo nombre@correo.com.",
@@ -181,10 +182,10 @@ function iniciarFormularioContacto() {
     });
   });
 
-  formulario.addEventListener("submit", (evento) => {
+  formulario.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     aviso.textContent = "";
-    aviso.classList.remove("exito");
+    aviso.classList.remove("exito", "error");
 
     let primeroInvalido = null;
     campos.forEach((campo) => {
@@ -196,10 +197,40 @@ function iniciarFormularioContacto() {
       return;
     }
 
-    aviso.textContent = "¡Gracias! Tu mensaje está listo. El envío se activará cuando conectemos el servidor.";
-    aviso.classList.add("exito");
-    formulario.reset();
-    campos.forEach((campo) => campo.removeAttribute("aria-invalid"));
+    const boton = formulario.querySelector('button[type="submit"]');
+    const textoBoton = boton.textContent;
+    boton.disabled = true;
+    boton.textContent = "Enviando…";
+
+    try {
+      const datos = Object.fromEntries(new FormData(formulario));
+      const { ok, datos: respuesta } = await window.apiUIB("/contacto", { metodo: "POST", datos });
+
+      if (ok) {
+        aviso.textContent = "¡Gracias! Recibimos tu mensaje y te responderemos pronto.";
+        aviso.classList.add("exito");
+        formulario.reset();
+        campos.forEach((campo) => campo.removeAttribute("aria-invalid"));
+      } else {
+        // Errores por campo que devuelve el servidor (400)
+        (respuesta?.errores || []).forEach(({ campo, mensaje }) => {
+          const input = formulario.elements[campo];
+          const error = document.getElementById(`error-${campo}`);
+          if (input && error) {
+            input.setAttribute("aria-invalid", "true");
+            error.textContent = mensaje;
+          }
+        });
+        aviso.textContent = respuesta?.mensaje || "No se pudo enviar el mensaje. Revisa los datos.";
+        aviso.classList.add("error");
+      }
+    } catch {
+      aviso.textContent = "No pudimos conectar con el servidor. Intenta de nuevo en unos minutos.";
+      aviso.classList.add("error");
+    } finally {
+      boton.disabled = false;
+      boton.textContent = textoBoton;
+    }
   });
 }
 

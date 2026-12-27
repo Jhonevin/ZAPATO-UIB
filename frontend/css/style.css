@@ -2466,3 +2466,69 @@ main > section > h2::after {
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* ---------- 19. Datos desde la API: cargando, errores y tallas agotadas (Paso 16) ---------- */
+.cargando-productos {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--uib-esp-5) 0;
+  text-align: center;
+  color: var(--uib-gris-texto);
+}
+
+.error-carga {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--uib-esp-2);
+  padding: var(--uib-esp-5) var(--uib-esp-3);
+  border: 1px dashed var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+  background: var(--uib-gris-claro);
+  text-align: center;
+}
+
+.error-carga > i {
+  font-size: 2rem;
+  color: var(--uib-gris-texto);
+}
+
+.error-carga p {
+  margin: 0;
+}
+
+.btn-reintentar {
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--uib-negro);
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-negro);
+  color: var(--uib-blanco);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-reintentar:hover {
+  background: var(--uib-blanco);
+  color: var(--uib-negro);
+}
+
+/* Talla sin stock: tachada y sin poder elegirse */
+.opcion-talla.agotada span {
+  border-style: dashed;
+  color: #a0a0a0;
+  background: var(--uib-gris-claro);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.opcion-talla.agotada:hover span {
+  border-color: var(--uib-gris-borde);
+}
+
+.mensaje-formulario.error {
+  padding: var(--uib-esp-3);
+  border-left: 4px solid var(--uib-error);
+  background: #fdecea;
+  color: var(--uib-error);
+}
