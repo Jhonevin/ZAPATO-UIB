@@ -1,6 +1,6 @@
 /* =========================================================
    ZAPATO UIB – Rutas de la API (todas empiezan por /api)
-   Cada módulo tiene su archivo. Próximos: reportes (Paso 22).
+   Cada módulo tiene su archivo. Próximos: seguridad (Paso 23).
    ========================================================= */
 "use strict";
 
@@ -11,7 +11,7 @@ const router = Router();
 router.get("/", (req, res) => {
   res.json({
     api: "ZAPATO UIB",
-    version: "1.6.0",
+    version: "1.7.0",
     rutas: [
       "GET  /api/salud",
       "GET  /api/productos?genero=&categoria=&talla=&color=&oferta=&nuevo=&q=&orden=&pagina=&limite=",
@@ -24,7 +24,7 @@ router.get("/", (req, res) => {
       "GET  /api/auth/yo",
       "GET  /api/carrito · POST /api/carrito · PATCH|DELETE /api/carrito/:id   (con sesión)",
       "POST /api/pedidos · GET /api/pedidos · GET /api/pedidos/:numero          (con sesión)",
-      "GET  /api/admin/dashboard · /productos (+ /:id/imagenes) · /categorias · /pedidos · /clientes · /auditoria   (solo administradores)",
+      "GET  /api/admin/dashboard · /productos (+ /:id/imagenes) · /categorias · /pedidos · /clientes · /reportes · /auditoria   (solo administradores)",
     ],
   });
 });

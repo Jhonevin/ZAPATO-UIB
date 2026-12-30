@@ -51,6 +51,9 @@ router.get("/clientes", v.reglasListarClientes, validar, c.listarClientes);
 router.get("/clientes/:id", v.id(), validar, c.verCliente);
 router.patch("/clientes/:id/estado", v.id(), v.estadoActivo, validar, c.estadoCliente);
 
+// Reportes (Paso 22)
+router.get("/reportes", v.reglasReportes, validar, c.verReportes);
+
 // Auditoría (solo lectura)
 router.get("/auditoria", v.reglasListarAuditoria, validar, c.listarAuditoria);
 

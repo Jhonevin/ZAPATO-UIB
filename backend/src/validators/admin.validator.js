@@ -83,6 +83,17 @@ const numero = param("numero").matches(/^UIB-\d{8}-\d{4,}$/).withMessage("Númer
 const reglasListarPedidos = [...busqueda, query("estado").optional().isIn(["todos", ...ESTADOS])];
 const reglasEstadoPedido = [numero, body("estado").isIn(ESTADOS).withMessage("Estado no válido.")];
 
+/* ---------- Reportes (Paso 22) ---------- */
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const fechaValida = (v) => FECHA.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
+const reglasReportes = [
+  query("desde").custom(fechaValida).withMessage("Fecha inicial inválida (AAAA-MM-DD)."),
+  query("hasta").custom(fechaValida).withMessage("Fecha final inválida (AAAA-MM-DD).")
+    .custom((hasta, { req }) => hasta >= req.query.desde).withMessage("La fecha final debe ser igual o posterior a la inicial.")
+    .custom((hasta, { req }) => (Date.parse(hasta) - Date.parse(req.query.desde)) / 86400000 <= 366)
+    .withMessage("El rango máximo es de 1 año."),
+];
+
 /* ---------- Clientes y auditoría ---------- */
 const reglasListarClientes = [...busqueda, query("estado").optional().isIn(["todos", "activos", "bloqueados"])];
 const reglasListarAuditoria = [...busqueda, query("entidad").optional().isIn(["todas", ...ENTIDADES])];
@@ -100,5 +111,6 @@ module.exports = {
   reglasEstadoPedido,
   reglasListarClientes,
   reglasListarAuditoria,
+  reglasReportes,
   COLORES,
 };

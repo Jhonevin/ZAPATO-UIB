@@ -15,6 +15,7 @@ const Pedidos = require("../models/admin/pedidos.model");
 const Clientes = require("../models/admin/clientes.model");
 const Auditoria = require("../models/admin/auditoria.model");
 const Imagenes = require("../models/admin/imagenes.model");
+const Reportes = require("../models/admin/reportes.model");
 const { ErrorImagen } = require("../services/almacenamiento");
 const PedidoModelo = require("../models/pedido.model");
 const { registrar } = require("../utils/auditoria");
@@ -219,6 +220,13 @@ async function estadoCliente(req, res) {
   res.json({ ok: true, mensaje: activo ? "Cliente desbloqueado." : "Cliente bloqueado: ya no puede iniciar sesión." });
 }
 
+/* ---------- Reportes (Paso 22) ---------- */
+// GET /api/admin/reportes?desde=AAAA-MM-DD&hasta=AAAA-MM-DD
+async function verReportes(req, res) {
+  const { desde, hasta } = filtros(req);
+  res.json({ ok: true, datos: await Reportes.generar(desde, hasta) });
+}
+
 /* ---------- Auditoría ---------- */
 async function listarAuditoria(req, res) {
   res.json({ ok: true, datos: await Auditoria.listar(filtros(req)) });
@@ -247,4 +255,5 @@ module.exports = {
   verCliente,
   estadoCliente,
   listarAuditoria,
+  verReportes,
 };

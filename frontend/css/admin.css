@@ -1861,3 +1861,180 @@ a.kpi:hover {
     top: 0;
   }
 }
+
+/* ---------- 17. Reportes (Paso 22) ---------- */
+.reporte-filtros {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rango-libre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.rango-libre input {
+  font: inherit;
+  font-weight: 400;
+  margin-left: 0.3rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--uib-radio-boton);
+}
+
+.reporte-filtros .campo-error {
+  width: 100%;
+}
+
+#contenido-reporte {
+  display: grid;
+  gap: 1rem;
+}
+
+.reporte-titulo h2 {
+  font-size: 1.05rem;
+}
+
+.reporte-titulo p {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--uib-gris-texto);
+}
+
+.reporte-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.reporte-cabecera h2 {
+  margin: 0;
+}
+
+@media (min-width: 1101px) {
+  .reporte-dos {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.barras-horizontales {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.barras-horizontales li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 2rem 6.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.barras-horizontales small {
+  text-align: right;
+}
+
+.barras-horizontales strong {
+  text-align: right;
+}
+
+.bh-pista {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--uib-gris-claro);
+  overflow: hidden;
+}
+
+.bh-pista span {
+  display: block;
+  height: 100%;
+  background: var(--uib-dorado);
+  border-radius: 999px;
+}
+
+/* Impresión / Guardar como PDF: solo el reporte, sin menú ni botones */
+@media print {
+  body.admin-app {
+    background: #fff;
+    font-size: 11pt;
+  }
+
+  .admin-marco {
+    display: block;
+  }
+
+  .admin-lateral,
+  .admin-velo,
+  .admin-abrir-menu,
+  .admin-barra-acciones,
+  .reporte-filtros,
+  .solo-pantalla,
+  .admin-avisos,
+  .saltar-contenido {
+    display: none !important;
+  }
+
+  .admin-barra {
+    position: static;
+    padding: 0 0 0.5rem;
+    border: 0;
+    backdrop-filter: none;
+  }
+
+  .admin-contenido {
+    padding: 0;
+  }
+
+  .tarjeta-admin,
+  .kpi,
+  .tabla-envoltura {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .kpi-cifra {
+    font-size: 1.1rem;
+    white-space: nowrap;
+  }
+
+  /* Conserva los colores de las insignias y barras al imprimir */
+  .insignia,
+  .bh-pista,
+  .bh-pista span,
+  .grafico-barras {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .dashboard-rejilla,
+  .reporte-dos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  a.kpi:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .barras-horizontales li {
+    grid-template-columns: 5.5rem minmax(0, 1fr) 1.5rem;
+  }
+
+  .barras-horizontales small {
+    display: none;
+  }
+}
