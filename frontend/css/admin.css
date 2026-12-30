@@ -1,0 +1,1863 @@
+/* =========================================================
+   ZAPATO UIB – Panel administrativo (Paso 19)
+   Interfaz independiente de la tienda: menú lateral, encabezado,
+   panel central, indicadores, tablas y gráficos.
+   Usa los colores y tipografías de css/variables.css.
+   Índice:
+     1. Base          2. Marco y menú lateral   3. Encabezado
+     4. Botones       5. Indicadores (KPI)      6. Tarjetas y gráfico
+     7. Tablas        8. Filtros y chips        9. Formularios
+     10. Ventana      11. Pedidos y clientes    12. Auditoría
+     13. Estados      14. Celular y tablet
+   ========================================================= */
+
+/* ---------- 1. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body.admin-app {
+  margin: 0;
+  font-family: var(--uib-fuente-texto);
+  font-size: 0.9375rem;
+  color: var(--uib-carbon);
+  background: #f4f4f2;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--uib-fuente-titulos);
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+code,
+.codigo {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.85em;
+}
+
+code {
+  background: var(--uib-gris-claro);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+small,
+.bloque {
+  color: var(--uib-gris-texto);
+}
+
+.bloque {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+.tachado {
+  text-decoration: line-through;
+}
+
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.saltar-contenido {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 100;
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+  padding: 0.5rem 1rem;
+  border-radius: var(--uib-radio-boton);
+  font-weight: 600;
+}
+
+.saltar-contenido:focus {
+  left: 0.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--uib-dorado);
+  outline-offset: 2px;
+}
+
+.admin-verificando {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: 0.5rem;
+  color: var(--uib-gris-texto);
+  font-weight: 500;
+}
+
+/* ---------- 2. Marco y menú lateral ---------- */
+.admin-marco {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+.admin-marco[hidden] {
+  display: none;
+}
+
+.admin-lateral {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--uib-negro);
+  color: #cfcfcf;
+  overflow-y: auto;
+}
+
+.admin-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.35rem 1.25rem 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin-logo {
+  font-family: var(--uib-fuente-titulos);
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+  color: var(--uib-blanco);
+  text-decoration: none;
+}
+
+.admin-logo span {
+  color: var(--uib-dorado);
+}
+
+.admin-insignia {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--uib-negro);
+  background: var(--uib-dorado);
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+}
+
+.admin-cerrar-menu {
+  display: none;
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 0.75rem 1rem;
+  flex: 1;
+}
+
+.admin-nav-grupo {
+  margin: 1rem 0.6rem 0.35rem;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #7a7a7a;
+}
+
+.admin-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--uib-radio-boton);
+  text-decoration: none;
+  font-weight: 500;
+  transition: background var(--uib-transicion), color var(--uib-transicion);
+}
+
+.admin-nav a i {
+  font-size: 1.05rem;
+  width: 1.2rem;
+  text-align: center;
+}
+
+.admin-nav a:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--uib-blanco);
+}
+
+.admin-nav a.activo {
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--uib-dorado);
+  box-shadow: inset 3px 0 0 var(--uib-dorado);
+}
+
+.admin-contador {
+  margin-left: auto;
+  min-width: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.admin-lateral-pie {
+  padding: 1rem 1.1rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.admin-ver-tienda {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.admin-ver-tienda:hover {
+  color: var(--uib-dorado);
+}
+
+.admin-usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.admin-usuario div {
+  display: grid;
+  min-width: 0;
+}
+
+.admin-usuario strong {
+  color: var(--uib-blanco);
+  font-size: 0.875rem;
+}
+
+.admin-usuario small {
+  color: #8d8d8d;
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-avatar {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+  font-weight: 700;
+  font-family: var(--uib-fuente-titulos);
+}
+
+.admin-avatar.claro {
+  background: #f1ead2;
+  color: #6d5a17;
+}
+
+.admin-avatar.grande {
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 1.3rem;
+}
+
+.admin-salir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem;
+  border-radius: var(--uib-radio-boton);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: transparent;
+  color: #e7e7e7;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.admin-salir:hover {
+  border-color: #ef9a9a;
+  color: #ffcdd2;
+}
+
+.admin-velo {
+  display: none;
+}
+
+/* ---------- 3. Encabezado y panel central ---------- */
+.admin-principal {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-barra {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--uib-gris-borde);
+}
+
+.admin-barra h1 {
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.admin-migas {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--uib-gris-texto);
+}
+
+.admin-migas i {
+  font-size: 0.6rem;
+}
+
+.admin-barra-acciones {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.admin-abrir-menu {
+  display: none;
+  background: none;
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-boton);
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.admin-contenido {
+  padding: 1.75rem 2rem 3rem;
+  outline: none;
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.admin-nota {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--uib-radio-tarjeta);
+  background: #fbf7e8;
+  border: 1px solid #efe2b0;
+  color: #5d4d12;
+  font-size: 0.875rem;
+}
+
+/* ---------- 4. Botones ---------- */
+.btn-admin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: var(--uib-radio-boton);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background var(--uib-transicion), border-color var(--uib-transicion), transform 0.1s;
+  white-space: nowrap;
+}
+
+.btn-admin:active {
+  transform: translateY(1px);
+}
+
+.btn-admin:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.btn-admin.primario {
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+}
+
+.btn-admin.primario:hover {
+  background: var(--uib-dorado-hover);
+}
+
+.btn-admin.secundario {
+  background: var(--uib-blanco);
+  border-color: #cfcfcf;
+  color: var(--uib-carbon);
+}
+
+.btn-admin.secundario:hover {
+  border-color: var(--uib-carbon);
+}
+
+.btn-admin.peligro {
+  background: var(--uib-error);
+  color: var(--uib-blanco);
+}
+
+.btn-admin.peligro:hover {
+  background: #a51f1f;
+}
+
+.btn-admin.pequeno {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.admin-icono {
+  background: none;
+  border: 0;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: var(--uib-radio-boton);
+}
+
+.admin-icono:hover {
+  background: var(--uib-gris-claro);
+}
+
+/* ---------- 5. Indicadores (KPI) ---------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+.kpis.compactos {
+  grid-template-columns: repeat(2, 1fr);
+  margin: 1rem 0;
+}
+
+.kpi {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 1.1rem 1.15rem;
+  background: var(--uib-blanco);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+  text-decoration: none;
+  transition: box-shadow var(--uib-transicion), transform var(--uib-transicion);
+}
+
+a.kpi:hover {
+  box-shadow: var(--uib-sombra-hover);
+  transform: translateY(-2px);
+}
+
+.kpi-icono {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 10px;
+  background: var(--uib-negro);
+  color: var(--uib-dorado);
+  font-size: 1.2rem;
+}
+
+.kpi-texto {
+  display: grid;
+  min-width: 0;
+}
+
+.kpi-titulo {
+  font-size: 0.8125rem;
+  color: var(--uib-gris-texto);
+  font-weight: 500;
+}
+
+.kpi-cifra {
+  font-family: var(--uib-fuente-titulos);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.kpi-detalle {
+  font-size: 0.75rem;
+  color: var(--uib-gris-texto);
+}
+
+/* ---------- 6. Tarjetas y gráfico ---------- */
+.dashboard-rejilla {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+}
+
+.tarjeta-admin {
+  background: var(--uib-blanco);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+  padding: 1.2rem 1.25rem;
+  min-width: 0;
+}
+
+.tarjeta-admin h2 {
+  font-size: 1rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tarjeta-admin h2 i {
+  color: var(--uib-dorado-hover);
+}
+
+.grafico-resumen {
+  margin: -0.4rem 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--uib-gris-texto);
+}
+
+.grafico-resumen strong {
+  color: var(--uib-carbon);
+}
+
+.grafico-barras {
+  width: 100%;
+  height: auto;
+}
+
+.grafico-barras .barra {
+  fill: var(--uib-dorado);
+}
+
+.grafico-barras .barra.vacia {
+  fill: var(--uib-gris-borde);
+}
+
+.grafico-barras g:hover .barra {
+  fill: var(--uib-dorado-hover);
+}
+
+.grafico-barras .eje {
+  stroke: var(--uib-gris-borde);
+}
+
+.grafico-barras text {
+  text-anchor: middle;
+  font-family: var(--uib-fuente-texto);
+}
+
+.grafico-barras .valor {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--uib-carbon);
+}
+
+.grafico-barras .dia {
+  font-size: 13px;
+  fill: var(--uib-gris-texto);
+}
+
+.lista-admin {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.lista-admin li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--uib-gris-claro);
+}
+
+.lista-admin li:last-child {
+  border-bottom: 0;
+}
+
+.lista-admin a {
+  font-weight: 500;
+}
+
+.lista-admin.numerada {
+  counter-reset: puesto;
+}
+
+.lista-admin.numerada li::before {
+  counter-increment: puesto;
+  content: counter(puesto);
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--uib-gris-claro);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.lista-admin.numerada li span {
+  flex: 1;
+}
+
+/* ---------- 7. Tablas ---------- */
+.tabla-envoltura {
+  background: var(--uib-blanco);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+  overflow-x: auto;
+}
+
+.tarjeta-admin .tabla-envoltura {
+  border: 0;
+  border-radius: 0;
+  margin: 0 -1.25rem -1.2rem;
+}
+
+.tabla-admin {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabla-admin th {
+  text-align: left;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--uib-gris-texto);
+  font-weight: 600;
+  background: #fafafa;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--uib-gris-borde);
+  white-space: nowrap;
+}
+
+.tabla-admin td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--uib-gris-claro);
+  vertical-align: middle;
+}
+
+.tabla-admin tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla-admin tbody tr:hover {
+  background: #fcfbf6;
+}
+
+.tabla-admin .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla-admin .acciones {
+  text-align: right;
+}
+
+.fila-inactiva td {
+  color: #9a9a9a;
+}
+
+.fila-inactiva img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.celda-producto {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.celda-producto img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--uib-radio-imagen);
+  background: var(--uib-gris-claro);
+}
+
+.celda-producto span {
+  display: grid;
+}
+
+.celda-producto small {
+  font-size: 0.75rem;
+}
+
+.enlace-codigo {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.admin-paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--uib-gris-texto);
+}
+
+.admin-paginacion div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Interruptor (mostrar / ocultar) */
+.interruptor {
+  position: relative;
+  display: inline-block;
+  width: 2.6rem;
+  height: 1.45rem;
+}
+
+.interruptor input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.interruptor span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #cfcfcf;
+  transition: background var(--uib-transicion);
+}
+
+.interruptor span::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(1.45rem - 6px);
+  height: calc(1.45rem - 6px);
+  border-radius: 50%;
+  background: var(--uib-blanco);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform var(--uib-transicion);
+}
+
+.interruptor input:checked + span {
+  background: var(--uib-exito);
+}
+
+.interruptor input:checked + span::after {
+  transform: translateX(1.15rem);
+}
+
+.interruptor input:focus-visible + span {
+  outline: 3px solid var(--uib-dorado);
+  outline-offset: 2px;
+}
+
+/* ---------- 8. Filtros y chips ---------- */
+.admin-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.admin-filtros select,
+.campo-busqueda input {
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-blanco);
+  min-height: 2.5rem;
+}
+
+.campo-busqueda {
+  position: relative;
+  flex: 1 1 280px;
+}
+
+.campo-busqueda i {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--uib-gris-texto);
+}
+
+.campo-busqueda input {
+  width: 100%;
+  padding-left: 2.25rem;
+}
+
+.chips-estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #cfcfcf;
+  background: var(--uib-blanco);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chip span {
+  background: var(--uib-gris-claro);
+  border-radius: 999px;
+  padding: 0 0.45rem;
+  font-size: 0.75rem;
+}
+
+.chip.activo {
+  background: var(--uib-negro);
+  border-color: var(--uib-negro);
+  color: var(--uib-blanco);
+}
+
+.chip.activo span {
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+}
+
+/* ---------- 9. Formularios ---------- */
+.form-admin {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-admin fieldset {
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+  padding: 1rem 1.1rem 1.1rem;
+  margin: 0;
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.form-admin legend,
+.legend-interno {
+  font-family: var(--uib-fuente-titulos);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 0 0.35rem;
+  margin: 0;
+}
+
+.legend-interno {
+  padding: 0;
+  margin-top: 0.5rem;
+}
+
+.form-columnas {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 1rem;
+}
+
+.form-fila.dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--uib-carbon);
+}
+
+.campo input,
+.campo select,
+.campo textarea,
+.talla-stock input {
+  font: inherit;
+  font-weight: 400;
+  font-size: 0.9rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-blanco);
+  width: 100%;
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo [aria-invalid="true"],
+.talla-stock [aria-invalid="true"] {
+  border-color: var(--uib-error);
+  box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.12);
+}
+
+.campo-error {
+  color: var(--uib-error);
+  font-size: 0.78rem;
+  font-weight: 500;
+  min-height: 0;
+  margin: 0;
+}
+
+.campo-error:empty {
+  display: none;
+}
+
+.campo-error.general {
+  padding: 0.6rem 0.8rem;
+  background: #fdecea;
+  border-radius: var(--uib-radio-boton);
+}
+
+.form-ayuda {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--uib-gris-texto);
+}
+
+.form-casillas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.form-casillas label,
+.opcion-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.form-casillas input,
+.opcion-color input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--uib-negro);
+}
+
+.form-foto {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.form-foto img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--uib-radio-imagen);
+  background: var(--uib-gris-claro);
+  border: 1px solid var(--uib-gris-borde);
+  flex: none;
+}
+
+.form-foto .campo {
+  flex: 1;
+}
+
+.form-colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  font-size: 0.875rem;
+}
+
+.muestra {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.form-tallas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 0.6rem;
+}
+
+.talla-stock {
+  display: grid;
+  gap: 0.2rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.talla-stock input {
+  text-align: center;
+  padding: 0.45rem 0.3rem;
+}
+
+.form-total {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.admin-form-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- 10. Ventana (dialog) y avisos ---------- */
+.admin-dialogo {
+  width: min(560px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+  color: var(--uib-carbon);
+}
+
+.admin-dialogo[data-ancho="ancho"] {
+  width: min(960px, calc(100vw - 2rem));
+}
+
+.admin-dialogo[data-ancho="estrecho"] {
+  width: min(440px, calc(100vw - 2rem));
+}
+
+.admin-dialogo::backdrop {
+  background: rgba(13, 13, 13, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.admin-dialogo-cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--uib-blanco);
+  border-bottom: 1px solid var(--uib-gris-borde);
+  margin: 0;
+}
+
+.admin-dialogo-cabecera h2 {
+  font-size: 1.1rem;
+}
+
+.admin-dialogo-cuerpo {
+  padding: 1.25rem;
+}
+
+.admin-dialogo-cuerpo h3 {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--uib-gris-texto);
+  margin: 0.25rem 0 0.5rem;
+}
+
+.admin-confirmar-texto {
+  margin: 0 0 1.25rem;
+}
+
+.admin-avisos {
+  /* Reinicia los estilos que el navegador da a un popover */
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1000;
+  display: grid;
+  gap: 0.5rem;
+  max-width: min(380px, calc(100vw - 2.5rem));
+}
+
+.admin-aviso {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.8rem 1rem;
+  border-radius: var(--uib-radio-tarjeta);
+  background: var(--uib-negro);
+  color: var(--uib-blanco);
+  box-shadow: var(--uib-sombra-hover);
+  font-size: 0.875rem;
+  animation: entrar 0.25s ease;
+}
+
+.admin-aviso.exito i {
+  color: #81c784;
+}
+
+.admin-aviso.error {
+  background: #7f1d1d;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- 11. Pedidos y clientes ---------- */
+.insignia {
+  display: inline-block;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.insignia-pendiente {
+  background: #fff3e0;
+  color: #a14700;
+}
+
+.insignia-pagado {
+  background: #e3f2fd;
+  color: #0d47a1;
+}
+
+.insignia-enviado {
+  background: #ede7f6;
+  color: #4527a0;
+}
+
+.insignia-entregado {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.insignia-cancelado {
+  background: #fdecea;
+  color: #b71c1c;
+}
+
+.linea-estado {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  counter-reset: paso;
+}
+
+.linea-estado li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--uib-gris-texto);
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--uib-radio-boton);
+  background: var(--uib-gris-claro);
+}
+
+.linea-estado li span {
+  display: grid;
+  place-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--uib-blanco);
+  font-weight: 700;
+  flex: none;
+}
+
+.linea-estado li.hecho {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.linea-estado li.hecho span {
+  background: var(--uib-exito);
+  color: var(--uib-blanco);
+}
+
+.linea-estado li.actual {
+  background: var(--uib-negro);
+  color: var(--uib-blanco);
+}
+
+.linea-estado li.actual span {
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+}
+
+.linea-estado.cancelado {
+  display: flex;
+  padding: 0.7rem 1rem;
+  border-radius: var(--uib-radio-boton);
+  background: #fdecea;
+  color: #b71c1c;
+  font-weight: 600;
+}
+
+.detalle-rejilla {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 1.5rem;
+}
+
+.detalle-rejilla p {
+  margin: 0 0 1rem;
+}
+
+.detalle-meta {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.detalle-productos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.detalle-productos li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--uib-gris-claro);
+}
+
+.detalle-productos img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--uib-radio-imagen);
+  background: var(--uib-gris-claro);
+}
+
+.detalle-productos span {
+  flex: 1;
+  display: grid;
+  font-size: 0.875rem;
+}
+
+.detalle-productos small {
+  font-size: 0.75rem;
+}
+
+.detalle-totales {
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+}
+
+.detalle-totales div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.detalle-totales dt,
+.detalle-totales dd {
+  margin: 0;
+}
+
+.detalle-totales .descuento {
+  color: var(--uib-error);
+}
+
+.detalle-totales .total {
+  margin-top: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--uib-gris-borde);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.detalle-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--uib-gris-borde);
+}
+
+.detalle-acciones div {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.cliente-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.cliente-cabecera p {
+  margin: 0;
+}
+
+.cliente-cabecera .insignia {
+  margin-left: auto;
+}
+
+/* ---------- 12. Auditoría ---------- */
+.auditoria-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--uib-blanco);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+}
+
+.auditoria-lista li {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--uib-gris-claro);
+}
+
+.auditoria-lista li:last-child {
+  border-bottom: 0;
+}
+
+.auditoria-lista p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.auditoria-lista div {
+  flex: 1;
+  min-width: 0;
+}
+
+.auditoria-detalle {
+  color: var(--uib-gris-texto);
+  font-size: 0.8125rem !important;
+  overflow-wrap: anywhere;
+}
+
+.auditoria-icono {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--uib-gris-claro);
+}
+
+.auditoria-lista time {
+  font-size: 0.75rem;
+  color: var(--uib-gris-texto);
+  white-space: nowrap;
+}
+
+/* ---------- 13. Estados (cargando, vacío, error) ---------- */
+.admin-cargando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1rem;
+  color: var(--uib-gris-texto);
+}
+
+.girador {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  border: 3px solid var(--uib-gris-borde);
+  border-top-color: var(--uib-dorado);
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.admin-vacio {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--uib-gris-texto);
+}
+
+.admin-vacio i {
+  font-size: 1.8rem;
+}
+
+.admin-vacio p {
+  margin: 0;
+}
+
+.admin-vacio.error i {
+  color: var(--uib-error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- 14. Celular y tablet ---------- */
+@media (max-width: 1100px) {
+  .dashboard-rejilla,
+  .form-columnas,
+  .detalle-rejilla {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-marco {
+    grid-template-columns: 1fr;
+  }
+
+  /* El menú lateral se esconde a la izquierda y se abre con ☰ */
+  .admin-lateral {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(290px, 85vw);
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform var(--uib-transicion);
+  }
+
+  .menu-abierto .admin-lateral {
+    transform: none;
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .admin-velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .admin-velo[hidden] {
+    display: none;
+  }
+
+  .admin-cerrar-menu,
+  .admin-abrir-menu {
+    display: inline-grid;
+    place-content: center;
+  }
+
+  .admin-barra {
+    padding: 0.75rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .admin-barra h1 {
+    font-size: 1.15rem;
+  }
+
+  .admin-contenido {
+    padding: 1rem 1rem 2.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Los botones de la barra muestran solo el ícono */
+  .admin-barra-acciones .btn-admin span {
+    display: none;
+  }
+
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .kpi {
+    padding: 0.85rem;
+    gap: 0.6rem;
+  }
+
+  .kpi-icono {
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: 1rem;
+  }
+
+  .kpi-cifra {
+    font-size: 1.15rem;
+  }
+
+  .form-fila.dos {
+    grid-template-columns: 1fr;
+  }
+
+  .linea-estado {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-dialogo {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100vh;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .admin-dialogo[data-ancho] {
+    width: 100vw;
+  }
+
+  /* Tablas → tarjetas: cada fila se muestra como bloque con su título */
+  .tabla-admin thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabla-admin,
+  .tabla-admin tbody,
+  .tabla-admin tr,
+  .tabla-admin td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla-admin tr {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--uib-gris-borde);
+  }
+
+  .tabla-admin td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .tabla-admin td[data-titulo]::before {
+    content: attr(data-titulo);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--uib-gris-texto);
+    text-align: left;
+    flex: none;
+  }
+
+  .tabla-admin td[data-titulo="Producto"],
+  .tabla-admin td[data-titulo="Cliente"],
+  .tabla-admin td[data-titulo="Pedido"] {
+    text-align: left;
+  }
+
+  .tabla-admin td[data-titulo="Producto"]::before,
+  .tabla-admin td[data-titulo="Cliente"]:has(.celda-producto)::before {
+    display: none;
+  }
+
+  .tabla-admin .num {
+    text-align: right;
+  }
+
+  .tabla-admin .acciones {
+    justify-content: flex-end;
+    padding-top: 0.5rem;
+  }
+
+  .admin-paginacion {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .admin-paginacion div {
+    justify-content: center;
+  }
+
+  .auditoria-lista li {
+    flex-wrap: wrap;
+  }
+
+  .auditoria-lista time {
+    width: 100%;
+    padding-left: 2.85rem;
+  }
+}
+
+@media (max-width: 640px) {
+  /* En las tarjetas del celular, el dato secundario va al lado (no debajo) */
+  .tabla-admin td > .bloque {
+    display: inline;
+    margin-left: 0.35rem;
+  }
+
+  .admin-filtros label:not(.campo-busqueda) {
+    flex: 1 1 45%;
+  }
+
+  .admin-filtros select {
+    width: 100%;
+  }
+}
+
+/* ---------- 15. Galería de fotos del producto (Paso 21) ---------- */
+.galeria-admin {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.galeria-admin.ocupada {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.galeria-fotos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 0.6rem;
+}
+
+.galeria-fotos li {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  border: 2px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-imagen);
+  padding: 0.3rem;
+  background: var(--uib-blanco);
+}
+
+.galeria-fotos li.principal {
+  border-color: var(--uib-dorado);
+}
+
+.galeria-fotos img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--uib-gris-claro);
+}
+
+.galeria-fotos small {
+  font-size: 0.7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.etiqueta-principal {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--uib-dorado);
+  color: var(--uib-negro);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.galeria-botones {
+  display: flex;
+  justify-content: center;
+  gap: 0.1rem;
+}
+
+.galeria-botones .admin-icono {
+  font-size: 0.9rem;
+  padding: 0.3rem 0.4rem;
+}
+
+.admin-icono.peligro:hover,
+.admin-icono.confirmando {
+  background: #fdecea;
+  color: var(--uib-error);
+}
+
+.zona-subida {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.1rem;
+  border: 2px dashed #cfcfcf;
+  border-radius: var(--uib-radio-tarjeta);
+  text-align: center;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: border-color var(--uib-transicion), background var(--uib-transicion);
+}
+
+.zona-subida i {
+  font-size: 1.6rem;
+  color: var(--uib-dorado-hover);
+}
+
+.zona-subida small {
+  font-size: 0.75rem;
+}
+
+.zona-subida:hover,
+.zona-subida.arrastrando,
+.zona-subida:focus-within {
+  border-color: var(--uib-dorado);
+  background: #fbf7e8;
+}
+
+.subida-previa {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.galeria-fotos.previa li {
+  border-style: dashed;
+}
+
+.barra-progreso {
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--uib-gris-claro);
+  overflow: hidden;
+}
+
+.barra-progreso span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--uib-dorado);
+  transition: width 0.2s;
+}
+
+/* ---------- 16. Ajustes de ancho en celular (las columnas nunca empujan la pantalla) ---------- */
+.admin-contenido,
+.dashboard-rejilla {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1101px) {
+  .dashboard-rejilla {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.kpi,
+.kpi-texto,
+.admin-barra > div:not(.admin-barra-acciones) {
+  min-width: 0;
+}
+
+.kpi-texto,
+.kpi-detalle {
+  overflow-wrap: anywhere;
+}
+
+.admin-barra h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabla-envoltura {
+  position: relative; /* El encabezado oculto de las tablas queda dentro */
+}
+
+@media (max-width: 640px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tabla-admin thead {
+    left: 0;
+    top: 0;
+  }
+}

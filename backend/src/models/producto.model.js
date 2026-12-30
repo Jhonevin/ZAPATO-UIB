@@ -38,7 +38,7 @@ function escaparLike(texto) {
 
 // Arma el WHERE y sus valores a partir de los filtros ya validados
 function construirFiltros(f) {
-  const condiciones = ["p.activo = 1"];
+  const condiciones = ["p.activo = 1", "c.activo = 1"]; // Paso 20: categoría desactivada = productos ocultos
   const valores = [];
 
   if (f.genero?.length) {
@@ -90,7 +90,7 @@ async function listar(filtros, { orden = "recientes", pagina = 1, limite = 6 } =
 
 async function buscarPorId(id) {
   const [[producto]] = await pool.query(
-    `SELECT ${COLUMNAS}, p.descripcion ${DESDE} WHERE p.id = ? AND p.activo = 1`,
+    `SELECT ${COLUMNAS}, p.descripcion ${DESDE} WHERE p.id = ? AND p.activo = 1 AND c.activo = 1`,
     [id],
   );
   if (!producto) return null;

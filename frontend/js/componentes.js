@@ -268,8 +268,11 @@
     }
   }
 
-  insertar("encabezado", encabezadoHTML);
-  insertar("pie", pieHTML);
+  // El panel administrativo (Paso 19) tiene su propio diseño: no lleva el header ni el footer de la tienda
+  if (!cuerpo.hasAttribute("data-sin-plantilla")) {
+    insertar("encabezado", encabezadoHTML);
+    insertar("pie", pieHTML);
+  }
 
   /* ---------- Enlaces a páginas que aún no existen ----------
      Revisa TODOS los enlaces y formularios de la página (también los del
@@ -368,6 +371,7 @@
   }
 
   window.apiUIB = api;
+  api.base = API_URL; // Para subir archivos con progreso (panel, Paso 21)
 
   /* ---------- Sesión del usuario en el header ----------
      Pregunta a la API quién tiene la sesión y cambia el header:

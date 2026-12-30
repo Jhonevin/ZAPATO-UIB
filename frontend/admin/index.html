@@ -5,10 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Panel de administración | ZAPATO UIB</title>
-    <meta
-      name="description"
-      content="Panel de administración de ZAPATO UIB."
-    />
+    <meta name="description" content="Panel de administración de ZAPATO UIB." />
     <meta name="theme-color" content="#0D0D0D" />
     <!-- Panel privado: no debe aparecer en buscadores -->
     <meta name="robots" content="noindex" />
@@ -16,13 +13,7 @@
     <!-- ===== Favicon ===== -->
     <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg" />
 
-    <!-- ===== Bootstrap 5.3.9 e íconos 1.13.2 (CDN con versión fija + SRI) ===== -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
-      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
-      crossorigin="anonymous"
-    />
+    <!-- ===== Íconos de Bootstrap 1.13.2 (CDN con versión fija + SRI) ===== -->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
@@ -38,140 +29,105 @@
       rel="stylesheet"
     />
 
-    <!-- ===== Estilos propios (después de Bootstrap para que ganen) ===== -->
+    <!-- ===== Estilos: misma identidad, diseño propio del panel (Paso 19) ===== -->
     <link rel="stylesheet" href="../css/variables.css" />
-    <link rel="stylesheet" href="../css/style.css" />
-    <link rel="stylesheet" href="../css/responsive.css" />
+    <link rel="stylesheet" href="../css/admin.css" />
   </head>
 
-  <!-- data-raiz="../": esta página está dentro de admin/ -->
-  <body data-raiz="../" data-pagina="admin">
-    <!-- Encabezado compartido: lo inserta js/componentes.js -->
-    <div id="encabezado"></div>
+  <!-- data-sin-plantilla: componentes.js NO inserta el header ni el footer de la tienda -->
+  <body data-raiz="../" data-pagina="admin" data-sin-plantilla class="admin-app">
+    <a class="saltar-contenido" href="#admin-contenido">Saltar al contenido</a>
 
-    <main id="contenido">
-      <!-- Mientras se verifica la sesión no se muestra nada (evita que se vea un instante) -->
-      <section class="admin" id="panel-admin" aria-labelledby="titulo-admin" hidden>
-        <div class="admin-cabecera">
-          <div>
-            <p class="admin-etiqueta"><i class="bi bi-shield-lock" aria-hidden="true"></i> Solo administradores</p>
-            <h1 id="titulo-admin">Panel de administración</h1>
-            <p class="admin-saludo">Hola, <span data-nombre-usuario></span>. Este es el resumen de la tienda.</p>
-          </div>
-          <button type="button" class="btn-actualizar" id="actualizar-resumen">
-            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+    <!-- Mientras se verifica la sesión solo se ve esto (evita mostrar el panel a quien no es admin) -->
+    <div class="admin-verificando" id="admin-verificando" role="status">
+      <i class="bi bi-shield-lock" aria-hidden="true"></i> Verificando permisos…
+    </div>
+
+    <div class="admin-marco" id="admin-marco" hidden>
+      <!-- ===== Menú lateral ===== -->
+      <aside class="admin-lateral" id="admin-lateral" aria-label="Menú del panel">
+        <div class="admin-marca">
+          <a href="#dashboard" class="admin-logo">ZAPATO <span>UIB</span></a>
+          <span class="admin-insignia">Admin</span>
+          <button type="button" class="admin-cerrar-menu" data-cerrar-menu aria-label="Cerrar menú">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
 
-        <p class="auth-alerta" id="alerta-admin" role="alert" hidden></p>
+        <nav class="admin-nav">
+          <p class="admin-nav-grupo">General</p>
+          <a href="#dashboard" data-modulo="dashboard"><i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard</a>
+          <p class="admin-nav-grupo">Catálogo</p>
+          <a href="#productos" data-modulo="productos"><i class="bi bi-box-seam" aria-hidden="true"></i> Productos e inventario</a>
+          <a href="#categorias" data-modulo="categorias"><i class="bi bi-tags" aria-hidden="true"></i> Categorías</a>
+          <p class="admin-nav-grupo">Ventas</p>
+          <a href="#pedidos" data-modulo="pedidos">
+            <i class="bi bi-receipt" aria-hidden="true"></i> Pedidos
+            <span class="admin-contador" id="contador-pendientes" hidden></span>
+          </a>
+          <a href="#clientes" data-modulo="clientes"><i class="bi bi-people" aria-hidden="true"></i> Clientes</a>
+          <p class="admin-nav-grupo">Seguridad</p>
+          <a href="#auditoria" data-modulo="auditoria"><i class="bi bi-journal-text" aria-hidden="true"></i> Auditoría</a>
+        </nav>
 
-        <!-- Cifras generales: las llena js/admin.js con GET /api/admin/resumen -->
-        <div class="admin-tarjetas" aria-live="polite">
-            <article class="admin-tarjeta">
-              <i class="bi bi-box-seam" aria-hidden="true"></i>
-              <div>
-                <h2>Productos activos</h2>
-                <p class="admin-cifra" id="cifra-productos">–</p>
-                <p class="admin-detalle" id="cifra-productos-detalle">Cargando…</p>
-              </div>
-            </article>
-            <article class="admin-tarjeta">
-              <i class="bi bi-receipt" aria-hidden="true"></i>
-              <div>
-                <h2>Pedidos</h2>
-                <p class="admin-cifra" id="cifra-pedidos">–</p>
-                <p class="admin-detalle" id="cifra-pedidos-detalle">Cargando…</p>
-              </div>
-            </article>
-            <article class="admin-tarjeta">
-              <i class="bi bi-cash-coin" aria-hidden="true"></i>
-              <div>
-                <h2>Ventas</h2>
-                <p class="admin-cifra" id="cifra-ventas">–</p>
-                <p class="admin-detalle" id="cifra-ventas-detalle">Cargando…</p>
-              </div>
-            </article>
-            <article class="admin-tarjeta">
-              <i class="bi bi-people" aria-hidden="true"></i>
-              <div>
-                <h2>Clientes</h2>
-                <p class="admin-cifra" id="cifra-clientes">–</p>
-                <p class="admin-detalle" id="cifra-clientes-detalle">Cargando…</p>
-              </div>
-            </article>
-            <article class="admin-tarjeta">
-              <i class="bi bi-envelope" aria-hidden="true"></i>
-              <div>
-                <h2>Mensajes</h2>
-                <p class="admin-cifra" id="cifra-mensajes">–</p>
-                <p class="admin-detalle" id="cifra-mensajes-detalle">Cargando…</p>
-              </div>
-            </article>
+        <div class="admin-lateral-pie">
+          <a href="../index.html" class="admin-ver-tienda"><i class="bi bi-shop" aria-hidden="true"></i> Ver la tienda</a>
+          <div class="admin-usuario">
+            <span class="admin-avatar" aria-hidden="true" data-inicial-usuario>J</span>
+            <div>
+              <strong data-nombre-usuario>Admin</strong>
+              <small data-correo-usuario></small>
+            </div>
+          </div>
+          <button type="button" class="admin-salir" data-cerrar-sesion>
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión
+          </button>
         </div>
+      </aside>
+      <div class="admin-velo" data-cerrar-menu hidden></div>
 
-        <!-- Módulos que se construyen en los Pasos 19 y 20 -->
-        <h2 class="admin-subtitulo">Módulos</h2>
-        <ul class="admin-modulos">
-            <li class="admin-modulo">
-              <i class="bi bi-box-seam" aria-hidden="true"></i>
-              <div>
-                <h3>Productos</h3>
-                <p>Crear, editar y ocultar productos, tallas y precios.</p>
-              </div>
-              <span class="admin-proximo">Próximamente</span>
-            </li>
-            <li class="admin-modulo">
-              <i class="bi bi-receipt" aria-hidden="true"></i>
-              <div>
-                <h3>Pedidos</h3>
-                <p>Ver pedidos y cambiar su estado.</p>
-              </div>
-              <span class="admin-proximo">Próximamente</span>
-            </li>
-            <li class="admin-modulo">
-              <i class="bi bi-people" aria-hidden="true"></i>
-              <div>
-                <h3>Usuarios</h3>
-                <p>Consultar clientes y administradores.</p>
-              </div>
-              <span class="admin-proximo">Próximamente</span>
-            </li>
-            <li class="admin-modulo">
-              <i class="bi bi-envelope" aria-hidden="true"></i>
-              <div>
-                <h3>Mensajes</h3>
-                <p>Leer los mensajes del formulario de contacto.</p>
-              </div>
-              <span class="admin-proximo">Próximamente</span>
-            </li>
-            <li class="admin-modulo">
-              <i class="bi bi-bar-chart" aria-hidden="true"></i>
-              <div>
-                <h3>Reportes</h3>
-                <p>Ventas por fecha, productos más vendidos.</p>
-              </div>
-              <span class="admin-proximo">Próximamente</span>
-            </li>
-        </ul>
-      </section>
-    </main>
+      <!-- ===== Encabezado + panel central ===== -->
+      <div class="admin-principal">
+        <header class="admin-barra">
+          <button type="button" class="admin-abrir-menu" id="abrir-menu" aria-label="Abrir menú" aria-controls="admin-lateral" aria-expanded="false">
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
+          <div>
+            <p class="admin-migas">Panel <i class="bi bi-chevron-right" aria-hidden="true"></i> <span id="miga-actual">Dashboard</span></p>
+            <h1 id="titulo-modulo">Dashboard</h1>
+          </div>
+          <div class="admin-barra-acciones" id="acciones-modulo"></div>
+        </header>
 
-    <!-- Pie de página compartido: lo inserta js/componentes.js -->
-    <div id="pie"></div>
+        <main id="admin-contenido" class="admin-contenido" tabindex="-1" aria-live="polite">
+          <!-- Cada módulo (js/admin/*.js) se dibuja aquí -->
+        </main>
+      </div>
+    </div>
 
-    <!-- ===== Componentes compartidos (primero: crea el header y el footer) ===== -->
+    <!-- Ventana para formularios y detalles (la usan todos los módulos) -->
+    <dialog class="admin-dialogo" id="admin-dialogo" aria-labelledby="dialogo-titulo">
+      <form method="dialog" class="admin-dialogo-cabecera">
+        <h2 id="dialogo-titulo">Detalle</h2>
+        <button type="submit" class="admin-icono" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </form>
+      <div class="admin-dialogo-cuerpo" id="dialogo-cuerpo"></div>
+    </dialog>
+
+    <!-- Avisos breves (éxito / error) -->
+    <div class="admin-avisos" id="admin-avisos" aria-live="assertive" popover="manual"></div>
+
+    <!-- ===== JavaScript ===== -->
+    <!-- componentes.js: conexión con la API (apiUIB) y sesión (sesionUIB) -->
     <script src="../js/componentes.js" defer></script>
-
-    <!-- ===== Bootstrap JS (incluye Popper): menú lateral y carrusel ===== -->
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
-      crossorigin="anonymous"
-      defer
-    ></script>
-
-    <!-- ===== JavaScript propio (después de Bootstrap: lo necesita) ===== -->
-    <script src="../js/main.js" defer></script>
+    <!-- admin.js: núcleo del panel (permisos, menú, rutas y utilidades) -->
     <script src="../js/admin.js" defer></script>
+    <!-- Un archivo por módulo (Paso 20) -->
+    <script src="../js/admin/dashboard.js" defer></script>
+    <script src="../js/admin/productos.js" defer></script>
+    <script src="../js/admin/categorias.js" defer></script>
+    <script src="../js/admin/pedidos.js" defer></script>
+    <script src="../js/admin/clientes.js" defer></script>
+    <script src="../js/admin/auditoria.js" defer></script>
   </body>
 </html>

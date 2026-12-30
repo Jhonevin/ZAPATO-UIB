@@ -17,3 +17,5 @@ database/backups/*
 logs/
 Thumbs.db
 .DS_Store
+frontend/assets/productos/subidas/*
+!frontend/assets/productos/subidas/LEEME.txt

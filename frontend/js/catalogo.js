@@ -13,9 +13,13 @@
 let CATALOGO = [];
 
 // La API devuelve "assets/productos/uib-runner-black.webp";
-// las plantillas usan solo el nombre: "uib-runner-black"
+// las plantillas usan la ruta sin "assets/productos/" ni extensión: "uib-runner-black".
+// Paso 21: las fotos subidas desde el panel quedan en una subcarpeta:
+//   "assets/productos/subidas/9/ab12….webp" → "subidas/9/ab12…"
 function nombreImagen(url) {
-  return String(url || "").split("/").pop().replace(/\.[a-z0-9]+$/i, "");
+  return String(url || "")
+    .replace(/^assets\/productos\//, "")
+    .replace(/\.[a-z0-9]+$/i, "");
 }
 
 // Producto de la API → el formato que ya usan las páginas
@@ -41,6 +45,8 @@ function desdeApi(p) {
     destacado: p.destacado,
     ventas: p.ventas,
     imagen: nombreImagen(p.imagen || p.imagenes?.[0]?.url),
+    // Galería del detalle (Paso 21): todas las fotos en orden (la primera es la principal)
+    imagenes: (p.imagenes || []).map((i) => nombreImagen(i.url)),
   };
 }
 

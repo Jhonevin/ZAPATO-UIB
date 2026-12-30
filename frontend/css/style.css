@@ -2551,3 +2551,44 @@ main > section > h2::after {
 #confirmacion[aria-busy="true"] {
   opacity: 0.4;
 }
+
+/* ---------- 21. Galería del detalle del producto (Paso 21) ---------- */
+.miniaturas-producto {
+  display: flex;
+  gap: var(--uib-esp-2);
+  margin-top: var(--uib-esp-3);
+  overflow-x: auto;
+  padding-bottom: var(--uib-esp-1);
+}
+
+.miniatura {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--uib-radio-imagen);
+  background: var(--uib-gris-claro);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--uib-transicion);
+}
+
+.miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.miniatura:hover {
+  border-color: var(--uib-gris-borde);
+}
+
+.miniatura.activa {
+  border-color: var(--uib-dorado);
+}
+
+.miniatura:focus-visible {
+  outline: 3px solid var(--uib-dorado);
+  outline-offset: 2px;
+}

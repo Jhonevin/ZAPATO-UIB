@@ -36,6 +36,8 @@ CREATE TABLE categorias (
   id      TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nombre  VARCHAR(40) NOT NULL,
   slug    VARCHAR(40) NOT NULL COMMENT 'Clave usada en la URL y en el frontend',
+  orden   TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Orden en el menú (Paso 20)',
+  activo  BOOLEAN NOT NULL DEFAULT TRUE,
   CONSTRAINT uq_categorias_slug UNIQUE (slug)
 ) ENGINE=InnoDB;
 
@@ -161,6 +163,24 @@ CREATE TABLE pedido_detalle (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------
+-- 12. auditoria (acciones del panel administrativo, Paso 20)
+-- ---------------------------------------------------------
+CREATE TABLE auditoria (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id  INT UNSIGNED NULL,
+  accion      VARCHAR(40)  NOT NULL COMMENT 'crear, editar, activar, desactivar, stock, estado...',
+  entidad     VARCHAR(30)  NOT NULL COMMENT 'producto, categoria, pedido, cliente',
+  entidad_id  VARCHAR(30)  NOT NULL,
+  detalle     VARCHAR(255) NOT NULL DEFAULT '',
+  ip          VARCHAR(45)  NULL,
+  creado_en   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_auditoria_usuario FOREIGN KEY (usuario_id)
+    REFERENCES usuarios (id) ON UPDATE CASCADE ON DELETE SET NULL,
+  INDEX ix_auditoria_fecha (creado_en),
+  INDEX ix_auditoria_entidad (entidad, entidad_id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
 -- 10. carrito_items (carrito de cada usuario, Paso 17)
 -- ---------------------------------------------------------
 CREATE TABLE carrito_items (
@@ -194,5 +214,5 @@ CREATE TABLE mensajes_contacto (
   INDEX ix_mensajes_leido (leido, creado_en)
 ) ENGINE=InnoDB;
 
--- Comprobación rápida: deben aparecer 10 tablas
+-- Comprobación rápida: deben aparecer 11 tablas
 SHOW TABLES;

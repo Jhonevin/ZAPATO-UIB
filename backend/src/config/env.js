@@ -5,6 +5,8 @@
    ========================================================= */
 "use strict";
 
+const path = require("node:path");
+
 // Variables que deben existir en .env
 const OBLIGATORIAS = ["DB_HOST", "DB_USUARIO", "DB_CONTRASENA", "JWT_SECRETO"];
 
@@ -51,6 +53,15 @@ const config = {
     .split(",")
     .map((origen) => origen.trim())
     .filter(Boolean),
+
+  // Paso 21: fotos de productos subidas desde el panel
+  imagenes: {
+    // Carpeta del frontend donde se guardan (Live Server las muestra desde ahí).
+    // En producción (Paso 26) se cambia por un almacenamiento en la nube.
+    carpeta: process.env.IMAGENES_CARPETA || path.resolve(__dirname, "../../../frontend/assets/productos/subidas"),
+    tamanoMaximoMB: 3,
+    maximoPorProducto: 6,
+  },
 };
 
 config.esProduccion = config.entorno === "production";

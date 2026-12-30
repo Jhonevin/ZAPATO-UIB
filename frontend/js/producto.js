@@ -61,6 +61,49 @@ function mostrarNoEncontrado() {
   document.title = "Producto no encontrado | ZAPATO UIB";
 }
 
+/* ---------- Galería de fotos (Paso 21) ----------
+   Si el producto tiene más de una foto, debajo de la principal aparecen
+   miniaturas; al elegir una, cambian la foto principal y la ampliada. */
+function pintarMiniaturas(producto, raiz) {
+  const fotos = producto.imagenes || [];
+  document.getElementById("miniaturas-producto")?.remove();
+  if (fotos.length < 2) return;
+
+  const ruta = (nombre) => `${raiz}assets/productos/${nombre}.webp`;
+  // Las fotos subidas tienen miniatura de 400 px; las originales se usan tal cual
+  const miniatura = (nombre) => ruta(nombre.startsWith("subidas/") ? `${nombre}-400` : nombre);
+
+  const lista = document.createElement("div");
+  lista.id = "miniaturas-producto";
+  lista.className = "miniaturas-producto";
+  lista.setAttribute("role", "group");
+  lista.setAttribute("aria-label", "Fotos del producto");
+  lista.innerHTML = fotos
+    .map(
+      (nombre, i) => `<button type="button" class="miniatura${i === 0 ? " activa" : ""}" data-foto="${i}"
+        aria-label="Ver foto ${i + 1} de ${fotos.length}" aria-pressed="${i === 0}">
+        <img src="${miniatura(nombre)}" alt="" width="80" height="80" loading="lazy" /></button>`,
+    )
+    .join("");
+  document.getElementById("marco-imagen").after(lista);
+
+  lista.addEventListener("click", (evento) => {
+    const boton = evento.target.closest("[data-foto]");
+    if (!boton) return;
+    const i = Number(boton.dataset.foto);
+    const alt = `${producto.nombre}, foto ${i + 1} de ${fotos.length}`;
+    ["imagen-principal", "imagen-ampliada"].forEach((id) => {
+      const img = document.getElementById(id);
+      img.src = ruta(fotos[i]);
+      img.alt = alt;
+    });
+    lista.querySelectorAll("[data-foto]").forEach((b) => {
+      b.classList.toggle("activa", b === boton);
+      b.setAttribute("aria-pressed", b === boton);
+    });
+  });
+}
+
 /* ---------- Datos del producto ---------- */
 function pintarProducto(producto) {
   const raiz = document.body.dataset.raiz || "";
@@ -88,6 +131,7 @@ function pintarProducto(producto) {
   $("imagen-ampliada").src = rutaImagen;
   $("imagen-ampliada").alt = textoAlt;
   $("titulo-modal-imagen").textContent = producto.nombre;
+  pintarMiniaturas(producto, raiz);
 
   // Etiqueta: descuento o nuevo
   const etiqueta = $("etiqueta-producto");
