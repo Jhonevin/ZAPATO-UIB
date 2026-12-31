@@ -17,6 +17,10 @@ services:
     startCommand: npm start
     healthCheckPath: /api/salud
     autoDeploy: true
+    # Paso 26: solo vuelve a publicar cuando cambia el backend
+    buildFilter:
+      paths:
+        - backend/**
     envVars:
       - key: NODE_ENV
         value: production

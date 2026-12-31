@@ -372,28 +372,99 @@
   }
   window.srcImagenUIB = srcImagen;
 
+  /* ---------- Despertar el servidor (Paso 26) ----------
+     Publicada, la API vive en Render gratis: se duerme tras 15 minutos sin
+     visitas y tarda cerca de 1 minuto en despertar. Mientras tanto Netlify
+     responde 502/503/504 (o una página que no es JSON).
+     - Lecturas (GET): se reintentan solas hasta 90 s con el aviso
+       "Despertando el servidor…".
+     - Cambios (POST, PUT…): NO se repiten solos (podría duplicarse un
+       pedido); se responde un mensaje claro para intentar de nuevo.
+     En tu PC (Live Server) no aplica: el servidor nunca se duerme. */
+  const DESPERTANDO = new Set([502, 503, 504]);
+  const ESPERA_MAXIMA_MS = 90_000;
+  const dormir = (ms) => new Promise((listo) => setTimeout(listo, ms));
+
+  function avisoDespertar(mostrar) {
+    let aviso = document.getElementById("aviso-despertar");
+    if (!mostrar) {
+      if (aviso) aviso.hidden = true;
+      return;
+    }
+    if (!aviso) {
+      aviso = document.createElement("div");
+      aviso.id = "aviso-despertar";
+      aviso.className = "aviso-despertar";
+      aviso.setAttribute("role", "status");
+      aviso.innerHTML =
+        '<span class="aviso-despertar-giro" aria-hidden="true"></span>' +
+        "<span><strong>Despertando el servidor…</strong> La primera visita puede tardar hasta 1 minuto.</span>";
+      document.body.append(aviso);
+    }
+    aviso.hidden = false;
+  }
+
   // Llama a la API y devuelve { ok, estado, datos }.
   // credentials: "include" → envía y recibe la cookie de sesión.
   // Si el servidor está apagado, lanza un error (quien llama lo maneja).
   async function api(rutaApi, { metodo = "GET", datos } = {}) {
-    const respuesta = await fetch(`${API_URL}${rutaApi}`, {
-      method: metodo,
-      credentials: "include",
-      // X-Solicitud-UIB (Paso 23): prueba de que la petición viene de nuestra
-      // tienda. La API rechaza los cambios que no lo traen (protección CSRF).
-      headers: datos
-        ? { "Content-Type": "application/json", "X-Solicitud-UIB": "1" }
-        : { "X-Solicitud-UIB": "1" },
-      body: datos ? JSON.stringify(datos) : undefined,
-    });
+    const esLectura = metodo === "GET";
+    const reintentar = !ES_LOCAL && esLectura;
+    const limite = Date.now() + ESPERA_MAXIMA_MS;
+    let espera = 2000;
 
-    let cuerpo = null;
-    try {
-      cuerpo = await respuesta.json();
-    } catch {
-      cuerpo = null; // Respuesta sin JSON
+    for (;;) {
+      let respuesta;
+      try {
+        respuesta = await fetch(`${API_URL}${rutaApi}`, {
+          method: metodo,
+          credentials: "include",
+          // X-Solicitud-UIB (Paso 23): prueba de que la petición viene de nuestra
+          // tienda. La API rechaza los cambios que no lo traen (protección CSRF).
+          // Accept JSON (Paso 26): así Render no responde su página de "cargando".
+          headers: datos
+            ? { "Content-Type": "application/json", "X-Solicitud-UIB": "1", Accept: "application/json" }
+            : { "X-Solicitud-UIB": "1", Accept: "application/json" },
+          body: datos ? JSON.stringify(datos) : undefined,
+        });
+      } catch (error) {
+        // Sin conexión con el servidor (o dormido sin respuesta)
+        if (!reintentar || Date.now() > limite) {
+          avisoDespertar(false);
+          throw error;
+        }
+        avisoDespertar(true);
+        await dormir(espera);
+        espera = Math.min(espera * 1.5, 8000);
+        continue;
+      }
+
+      const esJson = (respuesta.headers.get("content-type") || "").includes("application/json");
+      const dormido = !ES_LOCAL && (DESPERTANDO.has(respuesta.status) || !esJson);
+      if (dormido && reintentar && Date.now() < limite) {
+        avisoDespertar(true);
+        await dormir(espera);
+        espera = Math.min(espera * 1.5, 8000);
+        continue;
+      }
+      avisoDespertar(false);
+
+      if (dormido && !esLectura) {
+        return {
+          ok: false,
+          estado: 503,
+          datos: { ok: false, mensaje: "El servidor se estaba despertando. Espera unos segundos e intenta de nuevo." },
+        };
+      }
+
+      let cuerpo = null;
+      try {
+        cuerpo = await respuesta.json();
+      } catch {
+        cuerpo = null; // Respuesta sin JSON
+      }
+      return { ok: respuesta.ok, estado: respuesta.status, datos: cuerpo };
     }
-    return { ok: respuesta.ok, estado: respuesta.status, datos: cuerpo };
   }
 
   window.apiUIB = api;

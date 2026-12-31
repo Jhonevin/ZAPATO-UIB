@@ -2038,3 +2038,53 @@ a.kpi:hover {
     display: none;
   }
 }
+
+/* ---------- 18. Aviso "Despertando el servidor" (Paso 26) ---------- */
+.aviso-despertar {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 2000;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #1c1c1c;
+  color: #ffffff;
+  font-size: 0.9rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.aviso-despertar[hidden] {
+  display: none;
+}
+
+.aviso-despertar strong {
+  color: #d4af37;
+}
+
+.aviso-despertar-giro {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #d4af37;
+  border-radius: 50%;
+  animation: giro-despertar 0.9s linear infinite;
+}
+
+@keyframes giro-despertar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-despertar-giro {
+    animation: none;
+  }
+}

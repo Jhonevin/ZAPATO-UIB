@@ -14,6 +14,10 @@
 [build]
   publish = "frontend"
   command = "echo 'Sitio estatico: no hay nada que compilar'"
+  # Paso 26 – ahorro de créditos (plan gratis: 300 al mes, 15 por publicación):
+  # si en el commit nuevo NO cambió frontend/ ni este archivo, Netlify no
+  # vuelve a publicar (un cambio solo del backend no gasta créditos).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- frontend/ netlify.toml"
 
 [[redirects]]
   from = "/api/*"
@@ -22,6 +26,7 @@
   force = true
   # Netlify firma cada petición con el secreto guardado en su variable
   # PROXY_FIRMA_SECRETO; la API (Render) rechaza lo que no venga firmado.
+  # ⚠ En Netlify esa variable debe tener el alcance (scope) "Runtime".
   signed = "PROXY_FIRMA_SECRETO"
 
 # Las cabeceras de seguridad (CSP, HSTS...) están en frontend/_headers

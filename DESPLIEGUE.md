@@ -1,6 +1,6 @@
 # ZAPATO UIB · Despliegue (producción)
 
-Guía del **Paso 25** (preparar) y base del **Paso 26** (publicar gratis).
+Guía de los **Pasos 25** (preparar) y **26** (publicar gratis).
 
 ---
 
@@ -61,7 +61,7 @@ Visitante (PC o celular)
 | `CORS_ORIGENES` | `https://zapato-uib.netlify.app` (tu dirección real) | Panel de Render |
 | `PROXY_FIRMA_SECRETO` | el mismo valor en Netlify y Render | Panel de Render y de Netlify |
 
-En Netlify solo hay **una** variable: `PROXY_FIRMA_SECRETO`.
+En Netlify solo hay **una** variable: `PROXY_FIRMA_SECRETO`. Al crearla, su alcance (*scope*) debe incluir **Runtime**: sin eso Netlify no firma las peticiones y la API responde 403 "Acceso directo no permitido.".
 
 ⚠ Ninguna contraseña ni secreto va en GitHub, en capturas ni en el chat.
 
@@ -123,3 +123,21 @@ npm run respaldo -- --produccion      (copia de seguridad de la base publicada)
 - [ ] `netlify.toml`: nombre real del servicio de Render en la línea `to = ...`
 - [ ] Variables de Render y Netlify completas (sección 3)
 - [ ] `git status` sin `.env`, `.env.produccion` ni respaldos
+
+---
+
+## 8. Planes gratis: qué esperar (revisado en el Paso 26)
+
+| Servicio | Límite del plan gratis | Cómo lo manejamos |
+|---|---|---|
+| Render | Se duerme tras 15 min sin visitas; despertar tarda ~1 min. 750 h al mes. El disco se borra al reiniciar. | La tienda muestra "Despertando el servidor…" y reintenta las lecturas sola. Las fotos van en MySQL. `buildFilter`: solo publica cuando cambia `backend/`. |
+| Netlify | 300 créditos al mes (límite fijo). 15 créditos por publicación, 20 por GB y 2 por cada 10.000 peticiones. | `ignore` en netlify.toml: solo publica cuando cambia `frontend/` o `netlify.toml`. |
+| TiDB Cloud Starter | 5 GiB de datos y 50 M de RUs al mes por instancia. Si se pasa, bloquea conexiones nuevas (no cobra sin límite de gasto). | El catálogo ocupa menos de 1 MB. |
+
+### "Despertando el servidor"
+- Las **lecturas** (ver productos, sesión, pedidos) se reintentan solas hasta 90 segundos mientras aparece el aviso.
+- Los **cambios** (comprar, guardar, subir fotos) **no** se repiten solos, para no duplicar un pedido. Si el servidor estaba dormido, se muestra: "El servidor se estaba despertando. Espera unos segundos e intenta de nuevo.".
+- Al abrir cualquier página, la tienda consulta la sesión (lectura), así que normalmente el servidor ya está despierto cuando el cliente compra.
+
+### Opcional: que no se duerma
+Un servicio gratis de monitoreo (por ejemplo UptimeRobot o cron-job.org) puede visitar `https://<tu-api>.onrender.com/api/salud` cada 14 minutos. Una sola API encendida 24/7 usa unas 720 h, dentro de las 750 h gratis. `/api/salud` no necesita la firma de Netlify.
