@@ -2,6 +2,8 @@
    ZAPATO UIB – Seguridad extra de la API (Paso 23)
    A. bloquearRutasSensibles: archivos que jamás deben salir
    B. protegerOrigen: protección CSRF
+   C. verificarProxy (Paso 25): en producción, solo acepta peticiones
+      que llegan a través del proxy firmado de Netlify
    ---------------------------------------------------------
    CSRF = otra página intenta usar TU sesión para hacer cambios
    (comprar, borrar, cambiar la contraseña) sin que lo sepas.
@@ -15,6 +17,7 @@
    ========================================================= */
 "use strict";
 
+const jwt = require("jsonwebtoken");
 const config = require("../config/env");
 
 /* ---------- A. Rutas sensibles ----------
@@ -53,4 +56,28 @@ function protegerOrigen(req, res, next) {
   next();
 }
 
-module.exports = { bloquearRutasSensibles, protegerOrigen, ENCABEZADO };
+/* ---------- C. Proxy firmado de Netlify (Paso 25) ----------
+   netlify.toml reenvía /api/* a Render con "signed = PROXY_FIRMA_SECRETO".
+   Netlify agrega el encabezado x-nf-sign: un token JWT firmado con ese
+   secreto. Si la API lo verifica:
+   - Nadie puede saltarse Netlify llamando directo a onrender.com
+   - Se puede confiar en x-nf-client-connection-ip = IP real del
+     visitante (para los límites de intentos)
+   Sin PROXY_FIRMA_SECRETO (tu PC) no se exige nada.
+   /api/salud queda libre: Render la usa para saber si la API está viva. */
+const LIBRES = new Set(["/", "/api/salud"]);
+
+function verificarProxy(req, res, next) {
+  req.ipCliente = req.ip;
+  if (!config.proxyFirma || LIBRES.has(req.path)) return next();
+
+  try {
+    jwt.verify(req.get("x-nf-sign") || "", config.proxyFirma, { algorithms: ["HS256"], issuer: "netlify" });
+  } catch {
+    return res.status(403).json({ ok: false, mensaje: "Acceso directo no permitido." });
+  }
+  req.ipCliente = req.get("x-nf-client-connection-ip") || req.ip;
+  next();
+}
+
+module.exports = { bloquearRutasSensibles, protegerOrigen, verificarProxy, ENCABEZADO };

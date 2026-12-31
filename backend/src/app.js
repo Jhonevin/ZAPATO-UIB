@@ -1,7 +1,7 @@
 /* =========================================================
    ZAPATO UIB – Configuración de Express
    Orden de los middlewares (importa):
-   seguridad → CORS → registro → JSON y cookies → límites y CSRF → rutas → 404 → errores
+   seguridad → proxy → CORS → registro → fotos → JSON y cookies → límites y CSRF → rutas → 404 → errores
    ========================================================= */
 "use strict";
 
@@ -15,7 +15,7 @@ const config = require("./config/env");
 const rutas = require("./routes");
 const noEncontrado = require("./middlewares/noEncontrado");
 const manejoErrores = require("./middlewares/manejoErrores");
-const { bloquearRutasSensibles, protegerOrigen } = require("./middlewares/seguridad");
+const { bloquearRutasSensibles, protegerOrigen, verificarProxy } = require("./middlewares/seguridad");
 const { limiteGeneral } = require("./middlewares/limites");
 
 const app = express();
@@ -24,12 +24,15 @@ const app = express();
 app.use(helmet());
 app.disable("x-powered-by");
 
-// En producción la API está detrás del proxy del hosting (Paso 26):
-// así los límites por IP usan la IP real del visitante
+// En producción la API está detrás del proxy del hosting (Render):
+// así req.ip es la IP de quien se conecta y no la del balanceador
 if (config.esProduccion) app.set("trust proxy", 1);
 
 // Nunca entregar .env, .git, respaldos .sql, etc. (Paso 23)
 app.use(bloquearRutasSensibles);
+
+// Paso 25: solo peticiones que vienen del proxy firmado de Netlify
+app.use(verificarProxy);
 
 // 2. CORS: solo el frontend permitido puede llamar a la API desde el navegador
 app.use(
@@ -49,6 +52,9 @@ app.use(
 
 // 3. Registro de cada petición en la terminal (solo en desarrollo)
 if (!config.esProduccion) app.use(morgan("dev"));
+
+// Paso 25: fotos guardadas en MySQL (antes del límite general de peticiones)
+app.use("/api/imagenes", require("./routes/imagenes.routes"));
 
 // 4. Leer cuerpos JSON (máximo 100 KB para evitar abusos) y las cookies
 app.use(express.json({ limit: "100kb" }));

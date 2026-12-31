@@ -16,6 +16,9 @@ let CATALOGO = [];
 // las plantillas usan la ruta sin "assets/productos/" ni extensión: "uib-runner-black".
 // Paso 21: las fotos subidas desde el panel quedan en una subcarpeta:
 //   "assets/productos/subidas/9/ab12….webp" → "subidas/9/ab12…"
+// Paso 25: publicada, las fotos subidas las entrega la API:
+//   "api/imagenes/ab12….webp" → "api/imagenes/ab12…"
+// La dirección final la arma window.srcImagenUIB (js/componentes.js).
 function nombreImagen(url) {
   return String(url || "")
     .replace(/^assets\/productos\//, "")
@@ -181,7 +184,7 @@ function tarjetaProductoHTML(producto, raiz = "") {
     <article class="tarjeta-producto">
       <div class="producto-imagen">
         <img
-          src="${raiz}assets/productos/${producto.imagen}.webp"
+          src="${window.srcImagenUIB(producto.imagen)}"
           alt="${p.nombre}, ${p.categoria.toLowerCase()}, vista lateral"
           width="800"
           height="800"

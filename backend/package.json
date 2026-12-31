@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
-    "respaldo": "node scripts/respaldo.js"
+    "respaldo": "node scripts/respaldo.js",
+    "verificar": "node scripts/verificar.js",
+    "produccion-local": "node scripts/produccion-local.js",
+    "exportar-produccion": "node scripts/exportar-produccion.js"
   },
   "keywords": [],
   "author": "",

@@ -20,7 +20,7 @@ async function listar(productoId) {
     "SELECT id, url, texto_alt AS alt, orden FROM producto_imagenes WHERE producto_id = ? ORDER BY orden",
     [productoId],
   );
-  return filas.map((f) => ({ ...f, miniatura: f.url.includes("/subidas/") ? f.url.replace(/\.webp$/, "-400.webp") : f.url }));
+  return filas.map((f) => ({ ...f, miniatura: Almacenamiento.miniatura(f.url) }));
 }
 
 async function nombreProducto(productoId) {

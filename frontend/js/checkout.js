@@ -293,7 +293,7 @@ async function mostrarConfirmacion() {
     .map(
       (p) => `
       <li>
-        <img src="${raiz}assets/productos/${escaparHTML(nombreImagen(p.imagen))}.webp" alt="" width="800" height="800" />
+        <img src="${escaparHTML(window.srcImagenUIB(nombreImagen(p.imagen)))}" alt="" width="800" height="800" />
         <span>${escaparHTML(p.nombre)} × ${p.cantidad}
           <small>Talla ${p.talla} · ${escaparHTML(NOMBRES.color[p.color] || p.color)}</small></span>
         <span>${formatearPrecio(p.subtotal)}</span>

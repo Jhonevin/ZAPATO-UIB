@@ -1,0 +1,49 @@
+# =========================================================
+# ZAPATO UIB – Configuración de Render (Paso 25)
+# Render lee este archivo ("Blueprint") y crea la API sola.
+# Los valores con "sync: false" se escriben en el panel de Render
+# (nunca en GitHub): contraseñas, host de la base de datos, etc.
+# Guía paso a paso: DESPLIEGUE.md
+# =========================================================
+
+services:
+  - type: web
+    name: zapato-uib-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/salud
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      # Fotos del panel guardadas en MySQL (Render borra los archivos al reiniciar)
+      - key: ALMACENAMIENTO_IMAGENES
+        value: bd
+      # Base de datos en TiDB Cloud (compatible con MySQL), siempre cifrada
+      - key: DB_SSL
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PUERTO
+        value: "4000"
+      - key: DB_USUARIO
+        sync: false
+      - key: DB_CONTRASENA
+        sync: false
+      - key: DB_NOMBRE
+        value: zapato_uib
+      # Render genera una clave aleatoria larga
+      - key: JWT_SECRETO
+        generateValue: true
+      # Dirección pública de la tienda, ej: https://zapato-uib.netlify.app
+      - key: CORS_ORIGENES
+        sync: false
+      # El MISMO valor que la variable PROXY_FIRMA_SECRETO de Netlify
+      - key: PROXY_FIRMA_SECRETO
+        sync: false

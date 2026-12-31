@@ -1,6 +1,6 @@
 # ZAPATO UIB · Seguridad
 
-Este documento explica cómo está protegida la tienda, qué hacer en el día a día y cómo actuar si algo sale mal. Corresponde al **Paso 23** (versión de la API 1.8.0).
+Este documento explica cómo está protegida la tienda, qué hacer en el día a día y cómo actuar si algo sale mal. Corresponde a los **Pasos 23 y 25** (versión de la API 1.9.0).
 
 ---
 
@@ -114,11 +114,13 @@ Las fotos subidas desde el panel están en `frontend/assets/productos/subidas/` 
 
 ## 7. Al publicar (Pasos 25 y 26)
 
-- `NODE_ENV=production` → cookie `secure` (solo HTTPS) y `trust proxy`.
-- `CORS_ORIGENES` = la dirección real del frontend (por ejemplo `https://zapato-uib.netlify.app`).
-- `frontend/_headers` → Netlify aplica la **Content-Security-Policy** y otras cabeceras. Cambia en ese archivo `https://API-ZAPATO-UIB.onrender.com` por la dirección real de la API.
-- Base de datos con TLS (`DB_SSL_CA`) y un usuario de MySQL con permisos solo sobre `zapato_uib`.
-- Contraseñas y secretos de producción distintos a los de desarrollo, guardados solo en el panel del hosting.
+La guía completa está en **DESPLIEGUE.md**. Resumen de seguridad:
+
+- `NODE_ENV=production`: cookie `secure` (solo HTTPS), `trust proxy` y errores sin detalles técnicos. La API **no arranca** si la base de datos no usa TLS o si `CORS_ORIGENES` no es `https://`.
+- Netlify reenvía `/api/*` a Render: tienda y API quedan en la misma dirección. La CSP de `frontend/_headers` solo permite `connect-src 'self'`.
+- Proxy firmado (`PROXY_FIRMA_SECRETO`): la API rechaza las peticiones que no vienen de Netlify (403 "Acceso directo no permitido.") y limita los intentos por la IP real del visitante.
+- Base de datos con TLS (`DB_SSL=true`). Las fotos del panel van en MySQL (`ALMACENAMIENTO_IMAGENES=bd`).
+- Contraseñas y secretos de producción distintos a los de desarrollo: se guardan solo en los paneles de Render y Netlify, y en `backend/.env.produccion` (ignorado por git).
 
 ---
 
@@ -128,7 +130,7 @@ Las fotos subidas desde el panel están en `frontend/assets/productos/subidas/` 
 - [ ] `npm audit` en `backend` (y `npm audit fix` si hay avisos, probando después).
 - [ ] Panel → **Auditoría**: ¿cambios que no reconoces?
 - [ ] Panel → **Clientes**: ¿cuentas raras? Bloquéalas.
-- [ ] `git status`: sin `.env` ni respaldos.
+- [ ] `git status`: sin `.env`, `.env.produccion` ni respaldos.
 
 ---
 

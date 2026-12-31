@@ -11,13 +11,19 @@
    ========================================================= */
 "use strict";
 
-const { rateLimit } = require("express-rate-limit");
+const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
+
+// Paso 25: IP real del visitante (detrás del proxy de Netlify la pone
+// middlewares/seguridad.js → verificarProxy). ipKeyGenerator agrupa las
+// direcciones IPv6 por red para que no se pueda esquivar el límite.
+const clave = (req) => ipKeyGenerator(req.ipCliente || req.ip);
 
 function limite({ minutos, maximo, mensaje, soloFallidos = false }) {
   return rateLimit({
     windowMs: minutos * 60 * 1000,
     limit: maximo,
     skipSuccessfulRequests: soloFallidos,
+    keyGenerator: clave,
     standardHeaders: "draft-8",
     legacyHeaders: false,
     handler: (req, res) => res.status(429).json({ ok: false, mensaje }),

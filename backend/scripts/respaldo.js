@@ -1,7 +1,8 @@
 /* =========================================================
    ZAPATO UIB – Copia de seguridad de MySQL (Paso 23)
    Uso (dentro de la carpeta backend):
-     npm run respaldo
+     npm run respaldo                    (MySQL de tu computador)
+     npm run respaldo -- --produccion    (base publicada, Paso 25)
    Crea database/backups/zapato_uib_AAAA-MM-DD_HHMM.sql con:
    - la estructura de cada tabla (SHOW CREATE TABLE)
    - todos los datos (INSERT por lotes)
@@ -16,20 +17,20 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-require("dotenv").config({ path: path.join(__dirname, "..", ".env"), quiet: true });
+const entorno = require("./lib/entorno"); // .env o .env.produccion (--produccion)
 const { pool, cerrarConexion } = require("../src/config/db");
 const config = require("../src/config/env");
 
 const CARPETA = path.join(__dirname, "..", "..", "database", "backups");
 const LOTE = 200; // Filas por INSERT
 const COPIAS_A_GUARDAR = 10;
-const PATRON_COPIA = /^zapato_uib_\d{4}-\d{2}-\d{2}_\d{4}(-\d+)?\.sql$/;
+const PATRON_COPIA = /^zapato_uib(_produccion)?_\d{4}-\d{2}-\d{2}_\d{4}(-\d+)?\.sql$/;
 
 const dos = (n) => String(n).padStart(2, "0");
 
 function nombreArchivo() {
   const f = new Date();
-  const base = `zapato_uib_${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}_${dos(f.getHours())}${dos(f.getMinutes())}`;
+  const base = `zapato_uib${entorno.produccion ? "_produccion" : ""}_${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}_${dos(f.getHours())}${dos(f.getMinutes())}`;
   let nombre = `${base}.sql`;
   for (let i = 2; fs.existsSync(path.join(CARPETA, nombre)); i++) nombre = `${base}-${i}.sql`;
   return nombre;

@@ -215,5 +215,20 @@ CREATE TABLE mensajes_contacto (
   INDEX ix_mensajes_leido (leido, creado_en)
 ) ENGINE=InnoDB;
 
--- Comprobación rápida: deben aparecer 11 tablas
+-- ---------------------------------------------------------
+-- 12. archivos_imagen (Paso 25: fotos del panel guardadas en MySQL)
+-- ---------------------------------------------------------
+CREATE TABLE archivos_imagen (
+  nombre       VARCHAR(40)  NOT NULL PRIMARY KEY COMMENT 'Aleatorio: 24 hex, o 24 hex + -400 (miniatura)',
+  producto_id  INT UNSIGNED NOT NULL,
+  tipo         VARCHAR(30)  NOT NULL DEFAULT 'image/webp',
+  bytes        INT UNSIGNED NOT NULL,
+  datos        MEDIUMBLOB   NOT NULL,
+  creado_en    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX ix_archivos_producto (producto_id),
+  CONSTRAINT fk_archivos_producto FOREIGN KEY (producto_id)
+    REFERENCES productos (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Comprobación rápida: deben aparecer 12 tablas
 SHOW TABLES;

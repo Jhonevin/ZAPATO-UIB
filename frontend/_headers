@@ -10,15 +10,13 @@
 #   style-src   → nuestros .css, Bootstrap, Bootstrap Icons, Google Fonts
 #   font-src    → iconos (jsDelivr) y letras (Google Fonts)
 #   img-src     → nuestras fotos; data: y blob: para vistas previas
-#   connect-src → solo nuestra API
+#   connect-src → solo nuestra propia dirección: Netlify reenvía /api/*
+#                 a la API en Render (netlify.toml, Paso 25)
 #   frame-ancestors 'none' → nadie puede meter la tienda en un iframe
-#
-# ⚠ Paso 26: cambia https://API-ZAPATO-UIB.onrender.com por la
-#   dirección real de la API (la misma de js/componentes.js).
 # =========================================================
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://API-ZAPATO-UIB.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

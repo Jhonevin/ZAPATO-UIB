@@ -24,6 +24,11 @@ async function iniciar() {
 
   const servidor = app.listen(config.puerto, () => {
     console.log(`✔ Servidor ZAPATO UIB en http://localhost:${config.puerto} (${config.entorno})`);
+    if (config.esProduccion) {
+      console.log(`  Fotos subidas: ${config.imagenes.almacenamiento === "bd" ? "base de datos" : "carpeta del disco"}`);
+    }
+    // Paso 25: avisos de la revisión de producción (no detienen el servidor)
+    config.revision.avisos.forEach((aviso) => console.warn(`⚠ ${aviso}`));
   });
 
   // Cierre ordenado con Ctrl + C: deja de recibir peticiones y libera MySQL

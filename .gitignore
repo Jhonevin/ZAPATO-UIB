@@ -22,3 +22,7 @@ frontend/assets/productos/subidas/*
 # Copias de seguridad de MySQL (Paso 23): traen datos de clientes
 database/backups/*
 !database/backups/LEEME.txt
+# Variables de producción (Paso 25): claves reales
+.env.produccion
+# Base de producción generada (Paso 25)
+database/produccion.sql

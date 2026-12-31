@@ -69,9 +69,9 @@ function pintarMiniaturas(producto, raiz) {
   document.getElementById("miniaturas-producto")?.remove();
   if (fotos.length < 2) return;
 
-  const ruta = (nombre) => `${raiz}assets/productos/${nombre}.webp`;
+  const ruta = (nombre) => window.srcImagenUIB(nombre);
   // Las fotos subidas tienen miniatura de 400 px; las originales se usan tal cual
-  const miniatura = (nombre) => ruta(nombre.startsWith("subidas/") ? `${nombre}-400` : nombre);
+  const miniatura = (nombre) => window.srcImagenUIB(nombre, { miniatura: true });
 
   const lista = document.createElement("div");
   lista.id = "miniaturas-producto";
@@ -124,7 +124,7 @@ function pintarProducto(producto) {
   $("miga-producto").textContent = producto.nombre;
 
   // Imagen principal y ampliada
-  const rutaImagen = `${raiz}assets/productos/${producto.imagen}.webp`;
+  const rutaImagen = window.srcImagenUIB(producto.imagen);
   const textoAlt = `${producto.nombre}, vista lateral`;
   $("imagen-principal").src = rutaImagen;
   $("imagen-principal").alt = textoAlt;

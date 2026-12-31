@@ -22,7 +22,13 @@ function opcionesSeguridad() {
   if (config.db.sslCa) {
     return { ssl: { ca: fs.readFileSync(config.db.sslCa) } };
   }
-  if (!config.esProduccion && config.db.esLocal) {
+  // Paso 25: TLS verificando el certificado con las autoridades del sistema
+  if (config.db.ssl) {
+    return { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } };
+  }
+  // MySQL en este mismo computador: nadie puede interceptar la conexión
+  // (Paso 25: también al probar el modo producción con npm run produccion-local)
+  if (config.db.esLocal) {
     return { allowPublicKeyRetrieval: true };
   }
   return {};
@@ -54,15 +60,15 @@ async function verificarConexion() {
 // Mensajes claros para los errores más comunes (sin mostrar la contraseña)
 function describirError(error) {
   const mensajes = {
-    ECONNREFUSED:
-      "el servicio MySQL no está encendido o el puerto es incorrecto",
+    ECONNREFUSED: "el servicio MySQL no está encendido o el puerto es incorrecto",
     ER_ACCESS_DENIED_ERROR: "usuario o contraseña incorrectos en backend/.env",
     ER_BAD_DB_ERROR: "la base de datos indicada en DB_NOMBRE no existe",
     ENOTFOUND: "el DB_HOST no existe",
     ETIMEDOUT: "MySQL no respondió a tiempo",
-    PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED:
-      "MySQL remoto sin TLS: configura DB_SSL_CA en backend/.env",
+    PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED: "MySQL remoto sin TLS: configura DB_SSL_CA en backend/.env",
     ENOENT: "no se encontró el certificado indicado en DB_SSL_CA",
+    HANDSHAKE_SSL_ERROR: "falló la conexión cifrada (TLS): revisa DB_SSL y el host",
+    ER_NO_SUCH_TABLE: "falta una tabla: ejecuta los scripts de la carpeta database",
   };
   return mensajes[error.code] || `error ${error.code || "desconocido"}`;
 }

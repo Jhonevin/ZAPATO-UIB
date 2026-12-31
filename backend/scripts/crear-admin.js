@@ -3,11 +3,12 @@
    Uso (dentro de la carpeta backend):
      node scripts/crear-admin.js correo@ejemplo.com           → lo vuelve admin
      node scripts/crear-admin.js correo@ejemplo.com --quitar  → vuelve a cliente
+     Agrega --produccion para hacerlo en la base publicada (Paso 25).
    La cuenta debe existir (créala antes en pages/registro.html).
    ========================================================= */
 "use strict";
 
-require("dotenv").config({ quiet: true });
+require("./lib/entorno"); // .env o .env.produccion (--produccion)
 const { pool, cerrarConexion } = require("../src/config/db");
 
 async function principal() {

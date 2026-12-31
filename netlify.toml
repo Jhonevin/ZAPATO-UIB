@@ -1,0 +1,27 @@
+# =========================================================
+# ZAPATO UIB – Configuración de Netlify (Paso 25)
+# Netlify publica SOLO la carpeta frontend (el backend y la base
+# de datos nunca quedan expuestos).
+#
+# /api/* se reenvía a la API en Render: el navegador ve tienda y API
+# en la MISMA dirección (https://tu-sitio.netlify.app/api/...), así la
+# cookie de sesión funciona en todos los navegadores, incluido Safari.
+#
+# ⚠ Paso 26: cambia "zapato-uib-api" por el nombre real de tu servicio
+#   en Render (la dirección que Render te muestra al crearlo).
+# =========================================================
+
+[build]
+  publish = "frontend"
+  command = "echo 'Sitio estatico: no hay nada que compilar'"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://zapato-uib-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+  # Netlify firma cada petición con el secreto guardado en su variable
+  # PROXY_FIRMA_SECRETO; la API (Render) rechaza lo que no venga firmado.
+  signed = "PROXY_FIRMA_SECRETO"
+
+# Las cabeceras de seguridad (CSP, HSTS...) están en frontend/_headers

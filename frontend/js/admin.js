@@ -211,7 +211,12 @@ window.Admin = (() => {
     return null;
   }
 
-  const imagen = (url) => (url ? `${raiz()}${esc(url)}` : `${raiz()}assets/logo/favicon.svg`);
+  // Paso 25: las fotos guardadas en MySQL ("api/imagenes/…") las entrega la API
+  const imagen = (url) => {
+    if (!url) return `${raiz()}assets/logo/favicon.svg`;
+    if (String(url).startsWith("api/")) return `${window.apiUIB.base.replace(/\/api$/, "")}/${esc(url)}`;
+    return `${raiz()}${esc(url)}`;
+  };
 
   /* ---------- Contador de pedidos pendientes en el menú ---------- */
   async function actualizarPendientes() {

@@ -346,10 +346,31 @@
   });
 
   /* ---------- Conexión con la API (backend Node + Express) ----------
-     Se usa el MISMO nombre de host de la página (localhost o 127.0.0.1)
-     con el puerto 3000: así el navegador acepta la cookie de sesión.
-     ⚠ En producción esta dirección cambiará por la del servidor real. */
-  const API_URL = `http://${location.hostname || "localhost"}:3000/api`;
+     En tu PC (Live Server): el MISMO nombre de host de la página
+     (localhost, 127.0.0.1 o la IP del wifi) con el puerto 3000.
+     Publicada (Paso 25): Netlify reenvía /api/* a la API en Render, así
+     tienda y API quedan en la misma dirección y la cookie de sesión
+     funciona en todos los navegadores (incluido Safari del iPhone).
+     No hay que cambiar nada al publicar: se detecta solo. */
+  const ES_LOCAL =
+    location.protocol === "file:" ||
+    /^(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
+  const API_URL = ES_LOCAL ? `http://${location.hostname || "localhost"}:3000/api` : "/api";
+  const API_RAIZ = API_URL.replace(/\/api$/, ""); // "" cuando está publicada
+
+  /* ---------- Fotos de productos (Pasos 21 y 25) ----------
+     Las páginas guardan el "nombre" de la foto sin carpeta ni extensión:
+       "uib-runner-black"          → assets/productos/uib-runner-black.webp
+       "subidas/9/ab12…"           → assets/productos/subidas/9/ab12….webp (panel, tu PC)
+       "api/imagenes/ab12…"        → la API: /api/imagenes/ab12….webp   (panel, publicada)
+     miniatura: versión de 400 px (solo existe en las fotos subidas). */
+  function srcImagen(nombre, { miniatura = false } = {}) {
+    const n = String(nombre || "");
+    if (n.startsWith("api/imagenes/")) return `${API_RAIZ}/${n}${miniatura ? "-400" : ""}.webp`;
+    const conMini = miniatura && n.startsWith("subidas/");
+    return `${raiz}assets/productos/${n}${conMini ? "-400" : ""}.webp`;
+  }
+  window.srcImagenUIB = srcImagen;
 
   // Llama a la API y devuelve { ok, estado, datos }.
   // credentials: "include" → envía y recibe la cookie de sesión.

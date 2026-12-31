@@ -357,7 +357,7 @@ async function iniciarPaginaCarrito() {
         return `
         <li class="linea-carrito" data-indice="${indice}" data-inventario="${producto.inventario}">
           <a href="producto.html?id=${producto.id}" class="linea-imagen" tabindex="-1" aria-hidden="true">
-            <img src="${raiz}assets/productos/${producto.imagen}.webp" alt="" width="800" height="800" loading="lazy" />
+            <img src="${window.srcImagenUIB(producto.imagen)}" alt="" width="800" height="800" loading="lazy" />
           </a>
           <div class="linea-datos">
             <h2 class="linea-nombre"><a href="producto.html?id=${producto.id}">${nombre}</a></h2>
