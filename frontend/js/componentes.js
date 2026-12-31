@@ -40,6 +40,7 @@
     "contacto",
     "login",
     "registro",
+    "perfil",
   ]);
 
   const ruta = (archivo) => `${raiz}pages/${archivo}.html`;
@@ -357,7 +358,11 @@
     const respuesta = await fetch(`${API_URL}${rutaApi}`, {
       method: metodo,
       credentials: "include",
-      headers: datos ? { "Content-Type": "application/json" } : {},
+      // X-Solicitud-UIB (Paso 23): prueba de que la petición viene de nuestra
+      // tienda. La API rechaza los cambios que no lo traen (protección CSRF).
+      headers: datos
+        ? { "Content-Type": "application/json", "X-Solicitud-UIB": "1" }
+        : { "X-Solicitud-UIB": "1" },
       body: datos ? JSON.stringify(datos) : undefined,
     });
 

@@ -1,6 +1,7 @@
 /* =========================================================
    ZAPATO UIB – Controlador de autenticación
    registro · login · logout · yo (¿quién tiene la sesión?)
+   · cambiar contraseña (Paso 23)
    ========================================================= */
 "use strict";
 
@@ -77,4 +78,25 @@ async function quienSoy(req, res) {
   res.json({ ok: true, usuario: usuario ? usuarioPublico(usuario) : null });
 }
 
-module.exports = { registrar, ingresar, salir, quienSoy };
+// PATCH /api/auth/contrasena (con sesión)
+// Pide la contraseña actual: si alguien deja la sesión abierta en otro
+// computador, no puede cambiarla sin saberla.
+async function cambiarContrasena(req, res) {
+  const { actual, nueva } = matchedData(req, { locations: ["body"] });
+
+  const hash = await UsuarioModelo.hashPorId(req.usuario.id);
+  if (!hash || !(await bcrypt.compare(actual, hash))) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "La contraseña actual no es correcta.",
+      errores: [{ campo: "actual", mensaje: "La contraseña actual no es correcta." }],
+    });
+  }
+
+  const usuario = await UsuarioModelo.cambiarContrasena(req.usuario.id, await bcrypt.hash(nueva, COSTO_BCRYPT));
+  // Nueva cookie con la nueva versión: esta sesión sigue; las demás se cierran
+  iniciarSesion(res, usuario);
+  res.json({ ok: true, mensaje: "Contraseña actualizada. Cerramos tu sesión en los otros dispositivos." });
+}
+
+module.exports = { registrar, ingresar, salir, quienSoy, cambiarContrasena };

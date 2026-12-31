@@ -1,0 +1,30 @@
+# =========================================================
+# ZAPATO UIB – Cabeceras de seguridad del frontend (Paso 23)
+# Las usa Netlify al publicar (Paso 26). Live Server las ignora:
+# en tu computador todo sigue funcionando igual.
+#
+# Content-Security-Policy (CSP): lista de lo ÚNICO que el navegador
+# puede cargar. Si alguien lograra meter un <script> extraño en la
+# página (XSS), el navegador se niega a ejecutarlo.
+#   script-src  → solo nuestros .js y Bootstrap (jsDelivr)
+#   style-src   → nuestros .css, Bootstrap, Bootstrap Icons, Google Fonts
+#   font-src    → iconos (jsDelivr) y letras (Google Fonts)
+#   img-src     → nuestras fotos; data: y blob: para vistas previas
+#   connect-src → solo nuestra API
+#   frame-ancestors 'none' → nadie puede meter la tienda en un iframe
+#
+# ⚠ Paso 26: cambia https://API-ZAPATO-UIB.onrender.com por la
+#   dirección real de la API (la misma de js/componentes.js).
+# =========================================================
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://API-ZAPATO-UIB.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# El panel de administración no debe aparecer en Google
+/admin/*
+  X-Robots-Tag: noindex, nofollow

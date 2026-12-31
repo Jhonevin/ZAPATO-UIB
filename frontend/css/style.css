@@ -2592,3 +2592,157 @@ main > section > h2::after {
   outline: 3px solid var(--uib-dorado);
   outline-offset: 2px;
 }
+
+/* ---------- 22. Mi cuenta (Paso 23) ---------- */
+.perfil-cargando {
+  padding: var(--uib-esp-6) var(--uib-esp-3);
+  text-align: center;
+  color: var(--uib-gris-texto);
+}
+
+.perfil {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 var(--uib-esp-3) var(--uib-esp-6);
+}
+
+.perfil-cabecera {
+  margin-bottom: var(--uib-esp-4);
+}
+
+.perfil-cabecera h1 {
+  font-family: var(--uib-fuente-titulos);
+  font-size: var(--uib-h1);
+  margin-bottom: var(--uib-esp-1);
+}
+
+.perfil-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uib-esp-1) var(--uib-esp-2);
+  color: var(--uib-gris-texto);
+  overflow-wrap: anywhere;
+}
+
+.perfil-datos strong {
+  color: var(--uib-negro);
+}
+
+.perfil-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--uib-esp-4);
+}
+
+@media (min-width: 992px) {
+  .perfil-rejilla {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.perfil-bloque {
+  min-width: 0;
+  padding: var(--uib-esp-4);
+  background: var(--uib-blanco);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-tarjeta);
+  box-shadow: var(--uib-sombra-tarjeta);
+}
+
+.perfil-bloque h2 {
+  font-family: var(--uib-fuente-titulos);
+  font-size: var(--uib-h3);
+  margin-bottom: var(--uib-esp-3);
+}
+
+.perfil-bloque h2 .bi {
+  color: var(--uib-dorado);
+}
+
+.perfil-vacio,
+.perfil-nota,
+.campo-ayuda {
+  color: var(--uib-gris-texto);
+  font-size: var(--uib-texto-xs);
+  margin: 0;
+}
+
+.perfil-vacio {
+  font-size: var(--uib-texto-base);
+}
+
+.perfil-nota {
+  margin-top: var(--uib-esp-2);
+  text-align: center;
+}
+
+.campo-ayuda {
+  margin-top: var(--uib-esp-1);
+}
+
+.perfil-exito {
+  padding: var(--uib-esp-2) var(--uib-esp-3);
+  border-radius: var(--uib-radio-boton);
+  background: #e8f5e9;
+  color: var(--uib-exito);
+  font-weight: 500;
+}
+
+.lista-mis-pedidos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--uib-esp-2);
+}
+
+.mi-pedido-enlace {
+  display: grid;
+  gap: var(--uib-esp-1);
+  padding: var(--uib-esp-3);
+  border: 1px solid var(--uib-gris-borde);
+  border-radius: var(--uib-radio-boton);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--uib-transicion), box-shadow var(--uib-transicion);
+}
+
+.mi-pedido-enlace:hover,
+.mi-pedido-enlace:focus-visible {
+  border-color: var(--uib-dorado);
+  box-shadow: var(--uib-sombra-hover);
+}
+
+.mi-pedido-fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--uib-esp-1) var(--uib-esp-2);
+  min-width: 0;
+}
+
+.mi-pedido-detalle {
+  color: var(--uib-gris-texto);
+  font-size: var(--uib-texto-xs);
+}
+
+.mi-pedido-detalle strong {
+  color: var(--uib-negro);
+  font-size: var(--uib-texto-base);
+}
+
+.estado-pedido {
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: var(--uib-texto-xs);
+  font-weight: 600;
+  background: var(--uib-gris-claro);
+  color: var(--uib-carbon);
+}
+
+.estado-pagado { background: #e3f2fd; color: #1565c0; }
+.estado-enviado { background: #fff3e0; color: #b45309; }
+.estado-entregado { background: #e8f5e9; color: var(--uib-exito); }
+.estado-cancelado { background: #ffebee; color: var(--uib-error); }

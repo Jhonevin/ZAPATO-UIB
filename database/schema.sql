@@ -24,6 +24,7 @@ CREATE TABLE usuarios (
   contrasena_hash  VARCHAR(255) NOT NULL COMMENT 'Hash bcrypt, nunca la contraseña real',
   rol              ENUM('cliente','admin') NOT NULL DEFAULT 'cliente',
   activo           BOOLEAN      NOT NULL DEFAULT TRUE,
+  sesion_version   INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Paso 23: sube al cambiar la contraseña',
   creado_en        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   actualizado_en   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT uq_usuarios_correo UNIQUE (correo)

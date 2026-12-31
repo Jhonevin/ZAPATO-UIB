@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- ===== Metadatos ===== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi cuenta | ZAPATO UIB</title>
+    <meta
+      name="description"
+      content="Tu cuenta en ZAPATO UIB: tus pedidos y el cambio de contraseña."
+    />
+    <meta name="theme-color" content="#0D0D0D" />
+    <!-- Página de cuenta: no debe aparecer en buscadores -->
+    <meta name="robots" content="noindex" />
+
+    <!-- ===== Favicon ===== -->
+    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg" />
+
+    <!-- ===== Bootstrap 5.3.9 e íconos 1.13.2 (CDN con versión fija + SRI) ===== -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+      crossorigin="anonymous"
+    />
+
+    <!-- ===== Tipografías (Google Fonts) ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ===== Estilos propios (después de Bootstrap para que ganen) ===== -->
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+  </head>
+
+  <!-- data-raiz="../": esta página está dentro de pages/ -->
+  <!-- data-raiz="../": esta página está dentro de pages/ -->
+  <body data-raiz="../" data-pagina="perfil">
+    <!-- Encabezado compartido: lo inserta js/componentes.js -->
+    <div id="encabezado"></div>
+
+    <main id="contenido">
+      <nav class="migas" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="../index.html">Inicio</a></li>
+          <li aria-current="page">Mi cuenta</li>
+        </ol>
+      </nav>
+
+      <!-- Mientras se consulta la sesión -->
+      <p class="perfil-cargando" id="perfil-cargando" role="status">Cargando tu cuenta…</p>
+
+      <section class="perfil" id="perfil" aria-labelledby="titulo-perfil" hidden>
+        <header class="perfil-cabecera">
+          <h1 id="titulo-perfil">Mi cuenta</h1>
+          <p class="perfil-datos">
+            <strong id="perfil-nombre"></strong>
+            <span id="perfil-correo"></span>
+          </p>
+        </header>
+
+        <div class="perfil-rejilla">
+          <!-- ===== Mis pedidos ===== -->
+          <section class="perfil-bloque" aria-labelledby="titulo-pedidos">
+            <h2 id="titulo-pedidos"><i class="bi bi-bag-check" aria-hidden="true"></i> Mis pedidos</h2>
+            <div id="lista-pedidos" aria-live="polite"></div>
+          </section>
+
+          <!-- ===== Cambiar contraseña (Paso 23) ===== -->
+          <section class="perfil-bloque" aria-labelledby="titulo-contrasena">
+            <h2 id="titulo-contrasena"><i class="bi bi-shield-lock" aria-hidden="true"></i> Cambiar contraseña</h2>
+            <p class="auth-alerta" id="alerta-contrasena" role="alert" hidden></p>
+            <p class="perfil-exito" id="exito-contrasena" role="status" hidden></p>
+
+            <form id="form-contrasena" class="form-auth" novalidate>
+              <!-- Campo oculto para que el gestor de contraseñas sepa de qué cuenta es -->
+              <input type="email" name="usuario" id="contrasena-usuario" autocomplete="username" hidden />
+
+              <div class="campo">
+                <label for="contrasena-actual">Contraseña actual</label>
+                <div class="campo-contrasena">
+                  <input type="password" id="contrasena-actual" name="actual" autocomplete="current-password" maxlength="72" required />
+                  <button type="button" class="ver-contrasena" aria-controls="contrasena-actual" aria-pressed="false" aria-label="Mostrar contraseña">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <p class="campo-error" id="error-contrasena-actual"></p>
+              </div>
+
+              <div class="campo">
+                <label for="contrasena-nueva">Nueva contraseña</label>
+                <div class="campo-contrasena">
+                  <input type="password" id="contrasena-nueva" name="nueva" autocomplete="new-password" minlength="8" maxlength="72" required />
+                  <button type="button" class="ver-contrasena" aria-controls="contrasena-nueva" aria-pressed="false" aria-label="Mostrar contraseña">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <p class="campo-ayuda">Mínimo 8 caracteres, con letras y números.</p>
+                <p class="campo-error" id="error-contrasena-nueva"></p>
+              </div>
+
+              <div class="campo">
+                <label for="contrasena-confirmar">Repite la nueva contraseña</label>
+                <input type="password" id="contrasena-confirmar" name="confirmar" autocomplete="new-password" maxlength="72" required />
+                <p class="campo-error" id="error-contrasena-confirmar"></p>
+              </div>
+
+              <button type="submit" class="btn-primario btn-auth">Guardar contraseña</button>
+              <p class="perfil-nota">Al cambiarla se cierra tu sesión en los demás dispositivos.</p>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de página compartido: lo inserta js/componentes.js -->
+    <div id="pie"></div>
+
+    <!-- ===== Componentes compartidos (primero: crea el header y el footer) ===== -->
+    <script src="../js/componentes.js" defer></script>
+
+    <!-- ===== Bootstrap JS (incluye Popper): menú lateral y carrusel ===== -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+      crossorigin="anonymous"
+      defer
+    ></script>
+
+    <!-- ===== JavaScript propio (después de Bootstrap: lo necesita) ===== -->
+    <script src="../js/main.js" defer></script>
+    <script src="../js/perfil.js" defer></script>
+  </body>
+</html>

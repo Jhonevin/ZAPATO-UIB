@@ -19,3 +19,6 @@ Thumbs.db
 .DS_Store
 frontend/assets/productos/subidas/*
 !frontend/assets/productos/subidas/LEEME.txt
+# Copias de seguridad de MySQL (Paso 23): traen datos de clientes
+database/backups/*
+!database/backups/LEEME.txt

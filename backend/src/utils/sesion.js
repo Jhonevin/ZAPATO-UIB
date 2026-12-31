@@ -5,6 +5,8 @@
    - httpOnly: JavaScript del navegador NO puede leerla (XSS)
    - sameSite "lax": otros sitios no pueden usarla (CSRF)
    - secure en producción: solo viaja por HTTPS
+   - v (Paso 23): versión de sesión; al cambiar la contraseña sube
+     y los tokens viejos (otros dispositivos) dejan de servir
    ========================================================= */
 "use strict";
 
@@ -22,7 +24,7 @@ const opcionesCookie = {
 };
 
 function iniciarSesion(res, usuario) {
-  const token = jwt.sign({ rol: usuario.rol }, secreto, {
+  const token = jwt.sign({ rol: usuario.rol, v: usuario.sesion_version ?? 0 }, secreto, {
     subject: String(usuario.id),
     expiresIn: `${duracionHoras}h`,
     algorithm: "HS256",
@@ -34,14 +36,15 @@ function cerrarSesion(res) {
   res.clearCookie(cookie, opcionesCookie);
 }
 
-// Devuelve el id del usuario si el token es válido; si no, null
+// Devuelve { id, version } si el token es válido; si no, null
 function leerSesion(req) {
   const token = req.cookies?.[cookie];
   if (!token) return null;
   try {
     const datos = jwt.verify(token, secreto, { algorithms: ["HS256"] });
     const id = Number(datos.sub);
-    return Number.isInteger(id) && id > 0 ? id : null;
+    if (!Number.isInteger(id) || id <= 0) return null;
+    return { id, version: Number(datos.v) || 0 };
   } catch {
     return null; // Vencido, alterado o firmado con otra clave
   }

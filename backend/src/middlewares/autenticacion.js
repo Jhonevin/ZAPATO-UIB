@@ -13,12 +13,12 @@ const { leerSesion, cerrarSesion } = require("../utils/sesion");
 
 // Busca al usuario de la cookie y lo deja en req.usuario (o null)
 async function cargarUsuario(req, res) {
-  const id = leerSesion(req);
-  if (!id) return null;
+  const sesion = leerSesion(req);
+  if (!sesion) return null;
 
-  const usuario = await UsuarioModelo.buscarPorId(id);
-  // Usuario borrado o desactivado: la cookie ya no sirve
-  if (!usuario || !usuario.activo) {
+  const usuario = await UsuarioModelo.buscarPorId(sesion.id);
+  // Usuario borrado, desactivado o que cambió su contraseña: la cookie ya no sirve
+  if (!usuario || !usuario.activo || usuario.sesion_version !== sesion.version) {
     cerrarSesion(res);
     return null;
   }

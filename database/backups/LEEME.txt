@@ -1,0 +1,10 @@
+ZAPATO UIB – Copias de seguridad de MySQL (Paso 23)
+
+Aquí guarda "npm run respaldo" (carpeta backend) los archivos
+zapato_uib_AAAA-MM-DD_HHMM.sql. Se conservan los 10 más recientes.
+
+⚠ Los .sql traen datos de clientes y hashes de contraseñas:
+  NO se suben a GitHub (están en .gitignore) y no se comparten.
+  Guarda una copia fuera del computador (USB o nube privada).
+
+Cómo restaurar: SEGURIDAD.md, sección 6.

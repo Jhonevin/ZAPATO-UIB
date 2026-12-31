@@ -530,6 +530,7 @@
       const xhr = new XMLHttpRequest();
       xhr.open("POST", `${window.apiUIB.base}/admin/productos/${productoId}/imagenes`);
       xhr.withCredentials = true; // Envía la cookie de sesión
+      xhr.setRequestHeader("X-Solicitud-UIB", "1"); // Protección CSRF (Paso 23)
       xhr.responseType = "json";
       barra.hidden = false;
       xhr.upload.addEventListener("progress", (e) => {

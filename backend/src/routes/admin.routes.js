@@ -12,6 +12,7 @@ const validar = require("../middlewares/validar");
 const v = require("../validators/admin.validator");
 const c = require("../controllers/admin.controller");
 const { subirImagenes } = require("../middlewares/subida");
+const { limiteSubida } = require("../middlewares/limites");
 
 const router = Router();
 
@@ -31,7 +32,7 @@ router.patch("/productos/:id/estado", v.id(), v.estadoActivo, validar, c.estadoP
 
 // Fotos de un producto (Paso 21): subir (multipart), ordenar y eliminar
 router.get("/productos/:id/imagenes", v.id(), validar, c.listarFotos);
-router.post("/productos/:id/imagenes", v.id(), validar, subirImagenes, c.subirFotos);
+router.post("/productos/:id/imagenes", limiteSubida, v.id(), validar, subirImagenes, c.subirFotos);
 router.put("/productos/:id/imagenes/orden", v.id(), v.reglasOrdenFotos, validar, c.ordenarFotos);
 router.delete("/productos/:id/imagenes/:imagenId", v.id(), v.id("imagenId"), validar, c.eliminarFoto);
 
