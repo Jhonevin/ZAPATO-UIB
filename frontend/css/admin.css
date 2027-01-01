@@ -2088,3 +2088,12 @@ a.kpi:hover {
     animation: none;
   }
 }
+
+/* ---------- 19. Cifras de los KPI sin partirse (Paso 27) ----------
+   En pantallas de ~1366-1440 px "$ 3.273.320" se partía en dos líneas
+   por overflow-wrap:anywhere. La cifra nunca se parte: se achica. */
+.kpi-cifra {
+  overflow-wrap: normal;
+  white-space: nowrap;
+  font-size: clamp(1rem, 0.9vw + 0.45rem, 1.45rem);
+}
